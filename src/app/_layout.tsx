@@ -17,11 +17,11 @@ import { Platform } from 'react-native';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import * as NavigationBar from 'expo-navigation-bar';
 
-import { Colors } from '@/constants/theme';
+import { ThemeProvider, useTheme } from '@/contexts/ThemeContext';
 
 SplashScreen.preventAutoHideAsync();
 
-export default function RootLayout() {
+function RootContent() {
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -31,15 +31,17 @@ export default function RootLayout() {
     Manrope_800ExtraBold,
   });
 
+  const { colors, isDark } = useTheme();
+
   useEffect(() => {
     if (fontsLoaded) {
       if (Platform.OS === 'android') {
-        NavigationBar.setBackgroundColorAsync('#ffffff');
-        NavigationBar.setButtonStyleAsync('dark');
+        NavigationBar.setBackgroundColorAsync(colors.surface);
+        NavigationBar.setButtonStyleAsync(isDark ? 'light' : 'dark');
       }
       SplashScreen.hideAsync();
     }
-  }, [fontsLoaded]);
+  }, [fontsLoaded, colors.surface, isDark]);
 
   if (!fontsLoaded) {
     return null;
@@ -47,16 +49,24 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={['bottom', 'top']}>
-        <StatusBar style="dark" />
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['bottom', 'top']}>
+        <StatusBar style={isDark ? "light" : "dark"} />
         <Stack
           screenOptions={{
             headerShown: false,
-            contentStyle: { backgroundColor: Colors.background },
+            contentStyle: { backgroundColor: colors.background },
           }}>
           <Stack.Screen name="(tabs)" />
         </Stack>
       </SafeAreaView>
     </SafeAreaProvider>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <ThemeProvider>
+      <RootContent />
+    </ThemeProvider>
   );
 }

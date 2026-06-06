@@ -3,7 +3,7 @@
  * (Controle de Faltas). Tema verde "Instituto Federal" sobre fundo creme.
  */
 
-export const Colors = {
+export const LightColors = {
   // Marca / primária
   primary: '#006b22',
   primaryBright: '#00872d',
@@ -49,7 +49,54 @@ export const Colors = {
   onSuccessContainer: '#14532d',
 } as const;
 
-export type ColorToken = keyof typeof Colors;
+export const DarkColors: typeof LightColors = {
+  // Marca / primária
+  primary: '#4ade80',
+  primaryBright: '#86efac',
+  primaryDark: '#22c55e',
+  primaryLogo: '#4ade80',
+  onPrimary: '#022c22',
+  primaryContainer: '#166534',
+  onPrimaryContainer: '#dcfce7',
+
+  // Superfícies / fundo
+  background: '#121212',
+  surface: '#1e1e1e',
+  surfaceVariant: '#2a2a2a',
+  surfaceMuted: '#383838',
+  surfaceTrack: '#404040',
+  surfaceTint: '#232323',
+
+  // Texto
+  text: '#fbf9f1',
+  textSecondary: '#c8c5bc',
+  textMuted: '#9a9891',
+
+  // Bordas
+  border: '#3f3f3f',
+  borderStrong: '#5e5e5e',
+
+  // Estados — perigo / crítico
+  danger: '#ff8989',
+  dangerStrong: '#ff5c5c',
+  dangerContainer: '#93000e',
+  onDangerContainer: '#ffdad6',
+
+  // Estados — atenção / moderado
+  warning: '#fde047',
+  warningStrong: '#facc15',
+  warningContainer: '#785a00',
+  onWarningContainer: '#ffdf9c',
+  warningText: '#fde047',
+
+  // Estados — sucesso / seguro
+  success: '#4ade80',
+  successContainer: '#14532d',
+  onSuccessContainer: '#dcfce7',
+};
+
+export type ThemeColors = typeof LightColors;
+export type ColorToken = keyof ThemeColors;
 
 /**
  * Famílias de fonte — nomes correspondem aos pacotes
