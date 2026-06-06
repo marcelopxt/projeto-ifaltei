@@ -55,11 +55,11 @@ export default function NovaDisciplinaScreen() {
   const [nome, setNome] = useState('');
   const [area, setArea] = useState('');
   const [semestre, setSemestre] = useState('');
-  const [hours, setHours] = useState('80');
+  const [totalAulas, setTotalAulas] = useState('40');
   const [limit, setLimit] = useState(25);
   const [trackWidth, setTrackWidth] = useState(1);
 
-  const maxAbsences = Math.round((Number(hours) || 0) * (limit / 100));
+  const maxAbsences = Math.round((Number(totalAulas) || 0) * (limit / 100));
 
   const handleTouch = (evt: GestureResponderEvent) => {
     const x = evt.nativeEvent.locationX;
@@ -70,9 +70,9 @@ export default function NovaDisciplinaScreen() {
   };
 
   const handleSave = async () => {
-    if (!nome.trim() || !hours) return;
+    if (!nome.trim() || !totalAulas) return;
     try {
-      await db.adicionarDisciplina(nome, area, Number(hours) || 0, limit, semestre);
+      await db.adicionarDisciplina(nome, area, Number(totalAulas) || 0, limit, semestre);
       router.back();
     } catch (error) {
       console.error(error);
@@ -100,10 +100,10 @@ export default function NovaDisciplinaScreen() {
             </Txt>
           </View>
           <Txt variant="body" color={colors.onPrimary}>
-            Com {hours || 0}h de carga horária e {limit}% de limite de faltas, você poderá faltar até
+            Com {totalAulas || 0} aulas no semestre e {limit}% de limite, você poderá faltar até
           </Txt>
           <Txt variant="h2" color={colors.onPrimary} style={{ marginVertical: Spacing.xs }}>
-            {maxAbsences} horas
+            {maxAbsences} aulas
           </Txt>
           <Txt variant="caption" color={colors.onPrimary}>
             sem comprometer sua aprovação.
@@ -129,11 +129,11 @@ export default function NovaDisciplinaScreen() {
           
           <View style={{ flexDirection: 'row', gap: Spacing.md }}>
             <InputField 
-              label="Carga Horária (h)" 
-              placeholder="80" 
+              label="Total de Aulas" 
+              placeholder="40" 
               flex={1} 
-              value={hours}
-              onChangeText={setHours}
+              value={totalAulas}
+              onChangeText={setTotalAulas}
               keyboardType="numeric"
             />
             <View style={{ flex: 1 }}>

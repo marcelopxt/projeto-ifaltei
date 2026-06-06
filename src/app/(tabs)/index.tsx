@@ -11,7 +11,7 @@ import { useBancoDeDados, Disciplina } from '@/database/useBancoDeDados';
 
 type ProcessedSubject = Disciplina & {
   total_faltas: number;
-  limitHours: number;
+  limitAulas: number;
   usagePercent: number;
   level: 'critical' | 'warning' | 'safe';
 };
@@ -151,7 +151,7 @@ function SubjectCard({ subject }: { subject: ProcessedSubject }) {
 
         <View style={styles.subjectMeta}>
           <Txt variant="label" color={colors.textSecondary}>
-            {subject.total_faltas} / {subject.limitHours} FALTAS
+            {subject.total_faltas} / {subject.limitAulas} AULAS PERDIDAS
           </Txt>
           <Txt variant="label" color={accent}>
             {subject.usagePercent.toFixed(0)}% USO
@@ -221,18 +221,18 @@ export default function DashboardScreen() {
     const processed: ProcessedSubject[] = [];
 
     subjects.forEach(sub => {
-      totalCarga += sub.carga_horaria;
+      totalCarga += sub.total_aulas;
       totalFaltas += sub.total_faltas;
       
-      const limitHours = Math.round((sub.carga_horaria * sub.limite_faltas_percentual) / 100);
-      totalLimite += limitHours;
+      const limitAulas = Math.round((sub.total_aulas * sub.limite_faltas_percentual) / 100);
+      totalLimite += limitAulas;
 
-      const usagePercent = limitHours > 0 ? (sub.total_faltas / limitHours) * 100 : 0;
+      const usagePercent = limitAulas > 0 ? (sub.total_faltas / limitAulas) * 100 : 0;
       let level: 'critical' | 'warning' | 'safe' = 'safe';
       if (usagePercent >= 100) level = 'critical';
       else if (usagePercent >= 75) level = 'warning';
 
-      processed.push({ ...sub, limitHours, usagePercent, level });
+      processed.push({ ...sub, limitAulas, usagePercent, level });
     });
 
     const presence = totalCarga > 0 ? Math.max(0, ((totalCarga - totalFaltas) / totalCarga) * 100) : 100;

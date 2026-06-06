@@ -154,7 +154,7 @@ export default function PerfilScreen() {
             let totalCarga = 0;
             let totalFaltas = 0;
             data.forEach(sub => {
-              totalCarga += sub.carga_horaria;
+              totalCarga += sub.total_aulas;
               totalFaltas += sub.total_faltas;
             });
             const presence = totalCarga > 0 ? Math.max(0, ((totalCarga - totalFaltas) / totalCarga) * 100) : 100;

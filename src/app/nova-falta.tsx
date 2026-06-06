@@ -81,13 +81,13 @@ export default function NovaFaltaScreen() {
 
   // Calculations
   const limitPercent = selectedSubject?.limite_faltas_percentual || 25;
-  const totalHours = selectedSubject?.carga_horaria || 80;
+  const totalAulas = selectedSubject?.total_aulas || 40;
   const currentAbsences = selectedSubject?.total_faltas || 0;
   
-  const safeLimitHours = (totalHours * limitPercent) / 100;
+  const safeLimitAulas = (totalAulas * limitPercent) / 100;
   
-  const currentPresence = Math.max(0, ((totalHours - currentAbsences) / totalHours) * 100);
-  const newPresence = Math.max(0, ((totalHours - (currentAbsences + aulasPerdidas)) / totalHours) * 100);
+  const currentPresence = Math.max(0, ((totalAulas - currentAbsences) / totalAulas) * 100);
+  const newPresence = Math.max(0, ((totalAulas - (currentAbsences + aulasPerdidas)) / totalAulas) * 100);
   
   const presenceLimit = 100 - limitPercent;
 
@@ -206,8 +206,8 @@ export default function NovaFaltaScreen() {
                 <Ionicons name="information-circle-outline" size={16} color={statusColor} />
                 <Txt variant="caption" color={colors.textSecondary} style={{ flex: 1 }}>
                   {isDanger 
-                    ? `Essa falta ultrapassa o limite permitido. Você excederá as ${safeLimitHours} horas.` 
-                    : `Com ${newPresence.toFixed(1)}%, você estará a ${Math.floor(safeLimitHours - (currentAbsences + aulasPerdidas))} horas do limite de reprovação (${presenceLimit}%).`}
+                    ? `Essa falta ultrapassa o limite permitido. Você excederá as ${safeLimitAulas} aulas.` 
+                    : `Com ${newPresence.toFixed(1)}%, você estará a ${Math.floor(safeLimitAulas - (currentAbsences + aulasPerdidas))} aulas do limite de reprovação (${presenceLimit}%).`}
                 </Txt>
               </View>
             </View>

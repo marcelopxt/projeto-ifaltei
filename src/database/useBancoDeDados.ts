@@ -4,7 +4,7 @@ export type Disciplina = {
   id: number;
   nome: string;
   area_estudo: string | null;
-  carga_horaria: number;
+  total_aulas: number;
   limite_faltas_percentual: number;
   semestre: string | null;
   criado_em: string;
@@ -31,19 +31,19 @@ export function useBancoDeDados() {
   async function adicionarDisciplina(
     nome: string, 
     area_estudo: string, 
-    carga_horaria: number, 
+    total_aulas: number, 
     limite_faltas_percentual: number, 
     semestre: string
   ) {
     const statement = await db.prepareAsync(
-      `INSERT INTO disciplinas (nome, area_estudo, carga_horaria, limite_faltas_percentual, semestre) 
-       VALUES ($nome, $area_estudo, $carga_horaria, $limite_faltas_percentual, $semestre)`
+      `INSERT INTO disciplinas (nome, area_estudo, total_aulas, limite_faltas_percentual, semestre) 
+       VALUES ($nome, $area_estudo, $total_aulas, $limite_faltas_percentual, $semestre)`
     );
     try {
       const result = await statement.executeAsync({
         $nome: nome,
         $area_estudo: area_estudo,
-        $carga_horaria: carga_horaria,
+        $total_aulas: total_aulas,
         $limite_faltas_percentual: limite_faltas_percentual,
         $semestre: semestre
       });
@@ -110,13 +110,13 @@ export function useBancoDeDados() {
     id: number,
     nome: string, 
     area_estudo: string, 
-    carga_horaria: number, 
+    total_aulas: number, 
     limite_faltas_percentual: number, 
     semestre: string
   ) {
     const statement = await db.prepareAsync(
       `UPDATE disciplinas 
-       SET nome = $nome, area_estudo = $area_estudo, carga_horaria = $carga_horaria, 
+       SET nome = $nome, area_estudo = $area_estudo, total_aulas = $total_aulas, 
            limite_faltas_percentual = $limite_faltas_percentual, semestre = $semestre
        WHERE id = $id`
     );
@@ -125,7 +125,7 @@ export function useBancoDeDados() {
         $id: id,
         $nome: nome,
         $area_estudo: area_estudo,
-        $carga_horaria: carga_horaria,
+        $total_aulas: total_aulas,
         $limite_faltas_percentual: limite_faltas_percentual,
         $semestre: semestre
       });

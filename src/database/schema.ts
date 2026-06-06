@@ -2,13 +2,21 @@ import { SQLiteDatabase } from 'expo-sqlite';
 
 export async function iniciarBancoDeDados(db: SQLiteDatabase) {
   try {
+    // Migração de Horas para Aulas
+    try {
+      await db.execAsync(`ALTER TABLE disciplinas RENAME COLUMN carga_horaria TO total_aulas;`);
+      console.log('Migração concluída: carga_horaria -> total_aulas');
+    } catch (e) {
+      // Falha esperada se a coluna já tiver sido renomeada ou a tabela não existir
+    }
+
     // Tabela de Disciplinas
     await db.execAsync(`
       CREATE TABLE IF NOT EXISTS disciplinas (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         nome TEXT NOT NULL,
         area_estudo TEXT,
-        carga_horaria INTEGER NOT NULL,
+        total_aulas INTEGER NOT NULL,
         limite_faltas_percentual INTEGER NOT NULL,
         semestre TEXT,
         criado_em DATETIME DEFAULT CURRENT_TIMESTAMP

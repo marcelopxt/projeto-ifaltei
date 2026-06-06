@@ -69,16 +69,16 @@ export default function SubjectDetailsScreen() {
     );
   }
 
-  const totalHours = subject.carga_horaria || 0;
+  const totalAulas = subject.total_aulas || 0;
   const currentAbsences = subject.total_faltas || 0;
   const limitPercent = subject.limite_faltas_percentual || 0;
-  const safeLimitHours = (totalHours * limitPercent) / 100;
+  const safeLimitAulas = (totalAulas * limitPercent) / 100;
   
-  const presenceScore = totalHours > 0 ? Math.max(0, ((totalHours - currentAbsences) / totalHours) * 100) : 100;
-  const remainingAbsences = Math.floor(safeLimitHours - currentAbsences);
-  const percentUsed = safeLimitHours > 0 ? (currentAbsences / safeLimitHours) * 100 : 0;
+  const presenceScore = totalAulas > 0 ? Math.max(0, ((totalAulas - currentAbsences) / totalAulas) * 100) : 100;
+  const remainingAbsences = Math.floor(safeLimitAulas - currentAbsences);
+  const percentUsed = safeLimitAulas > 0 ? (currentAbsences / safeLimitAulas) * 100 : 0;
   
-  const isDanger = currentAbsences >= safeLimitHours;
+  const isDanger = currentAbsences >= safeLimitAulas;
   const isWarning = percentUsed >= 75 && !isDanger;
 
   return (
@@ -112,7 +112,7 @@ export default function SubjectDetailsScreen() {
               {currentAbsences}
             </Txt>
             <Txt variant="h3" color={colors.onPrimary} style={{ opacity: 0.8 }}>
-              / {safeLimitHours} Limite
+              / {safeLimitAulas} Permitidas
             </Txt>
           </View>
 
