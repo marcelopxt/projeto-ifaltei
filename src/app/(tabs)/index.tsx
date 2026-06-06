@@ -93,9 +93,11 @@ function HeroStatsCard({ presence, totalAbsences, availableAbsences }: { presenc
             {presence.toFixed(1)}%
           </Txt>
         </View>
-        <View style={styles.heroIcon}>
-          <Ionicons name="trending-up" size={26} color={colors.surfaceTint} />
-        </View>
+        <Link href="/relatorio" asChild>
+          <Pressable style={styles.heroIcon}>
+            <Ionicons name="trending-up" size={26} color={colors.surfaceTint} />
+          </Pressable>
+        </Link>
       </View>
       <View style={styles.heroDivider} />
       <View style={styles.heroBottom}>
