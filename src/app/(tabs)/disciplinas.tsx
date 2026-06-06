@@ -1,3 +1,4 @@
+import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Link } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -87,6 +88,21 @@ function SubjectCard({ subject }: { subject: SubjectData }) {
 export default function DisciplinasScreen() {
   const { colors } = useTheme();
   const styles = useStyles(themeStyles);
+  
+  const [searchQuery, setSearchQuery] = React.useState('');
+
+  const filteredSubjects = React.useMemo(() => {
+    if (!searchQuery.trim()) return SUBJECTS;
+    
+    const removeAccents = (str: string) => str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const lowerQuery = removeAccents(searchQuery.toLowerCase());
+    
+    return SUBJECTS.filter((sub) => {
+      const lowerName = removeAccents(sub.name.toLowerCase());
+      const lowerSubtitle = removeAccents(sub.subtitle.toLowerCase());
+      return lowerName.includes(lowerQuery) || lowerSubtitle.includes(lowerQuery);
+    });
+  }, [searchQuery]);
 
   return (
     <View style={styles.screen}>
@@ -109,13 +125,22 @@ export default function DisciplinasScreen() {
             style={styles.searchInput}
             placeholder="Filtrar disciplinas..."
             placeholderTextColor={colors.textMuted}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
           />
         </View>
 
         <View style={styles.list}>
-          {SUBJECTS.map(sub => (
-            <SubjectCard key={sub.id} subject={sub} />
-          ))}
+          {filteredSubjects.length > 0 ? (
+            filteredSubjects.map(sub => (
+              <SubjectCard key={sub.id} subject={sub} />
+            ))
+          ) : (
+            <View style={{ alignItems: 'center', padding: Spacing.xl, gap: Spacing.sm }}>
+              <Ionicons name="search-outline" size={48} color={colors.borderStrong} />
+              <Txt variant="label" color={colors.textSecondary}>Nenhuma disciplina encontrada</Txt>
+            </View>
+          )}
 
           <Link href="/nova-disciplina" asChild>
             <Pressable style={styles.newSubjectCard}>
