@@ -95,6 +95,30 @@ export const DarkColors: typeof LightColors = {
   onSuccessContainer: '#dcfce7',
 };
 
+export const LilacColors: typeof LightColors = {
+  ...LightColors,
+  primary: '#c084fc',
+  primaryBright: '#d8b4fe',
+  primaryDark: '#a855f7',
+  primaryLogo: '#a855f7',
+  onPrimary: '#ffffff',
+  primaryContainer: '#f3e8ff',
+  onPrimaryContainer: '#581c87',
+  surfaceTint: '#faf5ff',
+};
+
+export const BabyBlueColors: typeof LightColors = {
+  ...LightColors,
+  primary: '#38bdf8',
+  primaryBright: '#7dd3fc',
+  primaryDark: '#0ea5e9',
+  primaryLogo: '#0ea5e9',
+  onPrimary: '#ffffff',
+  primaryContainer: '#e0f2fe',
+  onPrimaryContainer: '#0c4a6e',
+  surfaceTint: '#f0f9ff',
+};
+
 export type ThemeColors = typeof LightColors;
 export type ColorToken = keyof ThemeColors;
 

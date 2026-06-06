@@ -2,9 +2,9 @@ import React, { createContext, useContext, useState, useMemo, useEffect } from '
 import { StyleSheet } from 'react-native';
 import { useColorScheme } from 'react-native';
 
-import { LightColors, DarkColors, ThemeColors } from '@/constants/theme';
+import { LightColors, DarkColors, ThemeColors, LilacColors, BabyBlueColors } from '@/constants/theme';
 
-type ThemeMode = 'light' | 'dark' | 'system';
+type ThemeMode = 'light' | 'dark' | 'system' | 'lilac' | 'babyBlue';
 
 interface ThemeContextType {
   mode: ThemeMode;
@@ -22,7 +22,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const isDark =
     mode === 'dark' || (mode === 'system' && systemColorScheme === 'dark');
 
-  const colors = isDark ? DarkColors : LightColors;
+  const colors = 
+    mode === 'lilac' ? LilacColors : 
+    mode === 'babyBlue' ? BabyBlueColors : 
+    isDark ? DarkColors : LightColors;
 
   const value = useMemo(
     () => ({

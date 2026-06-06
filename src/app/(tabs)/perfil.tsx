@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
 
 import { Txt } from '@/components/Txt';
 import { TopAppBar } from '@/components/TopAppBar';
@@ -78,9 +79,57 @@ function SettingsItem({
   );
 }
 
+function ThemeOption({ 
+  name, 
+  color, 
+  isSelected, 
+  onPress 
+}: { 
+  name: string; 
+  color: string; 
+  isSelected: boolean; 
+  onPress: () => void; 
+}) {
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
+
+  return (
+    <Pressable 
+      style={[
+        styles.themeOptionCard, 
+        isSelected && { borderColor: colors.primaryLogo, borderWidth: 1.5, backgroundColor: colors.surface }
+      ]}
+      onPress={onPress}
+    >
+      <View style={styles.themeCircleBorder}>
+        <View style={[styles.themeCircle, { backgroundColor: color }]} />
+      </View>
+      {isSelected && (
+        <View style={styles.checkIcon}>
+          <Ionicons name="checkmark-circle" size={20} color={colors.primaryLogo} />
+        </View>
+      )}
+      <Txt variant="label" style={{ fontSize: 13, marginTop: Spacing.sm }}>{name}</Txt>
+    </Pressable>
+  );
+}
+
 export default function PerfilScreen() {
   const { colors, mode, setMode } = useTheme();
   const styles = useStyles(themeStyles);
+  
+  const [themeModalVisible, setThemeModalVisible] = useState(false);
+  const [tempMode, setTempMode] = useState(mode);
+
+  const handleOpenThemeModal = () => {
+    setTempMode(mode);
+    setThemeModalVisible(true);
+  };
+
+  const handleConfirmTheme = () => {
+    setMode(tempMode);
+    setThemeModalVisible(false);
+  };
 
   return (
     <View style={styles.screen}>
@@ -98,9 +147,9 @@ export default function PerfilScreen() {
             <Txt variant="eyebrow" color={colors.primaryLogo}>
               Conta de Estudante
             </Txt>
-            <Txt variant="h2">Arthur Mendes</Txt>
+            <Txt variant="h2">Ricardo Silva</Txt>
             <Txt variant="body" color={colors.textMuted}>
-              Engenharia de Software • IFSEMG
+              Ciência da Computação • 6º Semestre
             </Txt>
           </View>
         </View>
@@ -113,12 +162,12 @@ export default function PerfilScreen() {
                 <Ionicons name="school" size={16} color={colors.onPrimary} />
               </View>
               <Txt variant="caption" color={colors.onPrimary} style={{ opacity: 0.9 }}>
-                Frequência Geral
+                Frequência Global
               </Txt>
             </View>
             <View style={styles.activeBadge}>
               <Txt variant="caption" color={colors.onPrimary} style={{ fontFamily: FontFamily.bold }}>
-                ATIVA
+                STATUS
               </Txt>
             </View>
           </View>
@@ -138,11 +187,11 @@ export default function PerfilScreen() {
           />
           <View style={styles.cardList}>
             <SettingsItem
-              icon="moon-outline"
+              icon="color-palette-outline"
               iconColor={colors.primaryLogo}
               title="Tema Visual"
-              subtitle={`Alternar tema (Atual: ${mode === 'dark' ? 'Escuro' : mode === 'light' ? 'Claro' : 'Sistema'})`}
-              onPress={() => setMode(mode === 'dark' ? 'light' : 'dark')}
+              subtitle={`Personalize sua interface e cores`}
+              onPress={handleOpenThemeModal}
             />
             <View style={styles.divider} />
             <SettingsItem
@@ -209,8 +258,60 @@ export default function PerfilScreen() {
             </Pressable>
           </View>
         </View>
-
       </ScrollView>
+
+      {/* Modal Personalizar Tema */}
+      <Modal
+        visible={themeModalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setThemeModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalDragHandle} />
+            
+            <View style={styles.modalHeader}>
+              <Txt variant="h2">Personalizar Tema</Txt>
+              <Pressable style={styles.closeBtn} onPress={() => setThemeModalVisible(false)}>
+                <Ionicons name="close" size={24} color={colors.text} />
+              </Pressable>
+            </View>
+
+            <View style={styles.themeGrid}>
+              <ThemeOption 
+                name="Claro" 
+                color="#fbf9f1" 
+                isSelected={tempMode === 'light'} 
+                onPress={() => setTempMode('light')} 
+              />
+              <ThemeOption 
+                name="Escuro" 
+                color="#2a2a2a" 
+                isSelected={tempMode === 'dark'} 
+                onPress={() => setTempMode('dark')} 
+              />
+              <ThemeOption 
+                name="Lilás" 
+                color="#c084fc" 
+                isSelected={tempMode === 'lilac'} 
+                onPress={() => setTempMode('lilac')} 
+              />
+              <ThemeOption 
+                name="Azul Bebê" 
+                color="#38bdf8" 
+                isSelected={tempMode === 'babyBlue'} 
+                onPress={() => setTempMode('babyBlue')} 
+              />
+            </View>
+
+            <Pressable style={styles.modalConfirmBtn} onPress={handleConfirmTheme}>
+              <Txt variant="label" color={colors.onPrimary}>Confirmar Escolha</Txt>
+            </Pressable>
+
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -232,7 +333,7 @@ const themeStyles = (colors: ThemeColors) => StyleSheet.create({
   avatarBorder: {
     padding: 6,
     borderRadius: Radius.pill,
-    backgroundColor: colors.background,
+    backgroundColor: colors.primaryLogo, // Changed to match image green border
     shadowColor: '#000',
     shadowOpacity: 0.1,
     shadowRadius: 10,
@@ -243,9 +344,11 @@ const themeStyles = (colors: ThemeColors) => StyleSheet.create({
     width: 88,
     height: 88,
     borderRadius: Radius.pill,
-    backgroundColor: '#4a90e2', // Simulated image background
+    backgroundColor: colors.surfaceMuted, // Match image
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 4,
+    borderColor: colors.surface,
   },
   profileInfo: {
     alignItems: 'center',
@@ -362,5 +465,86 @@ const themeStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingHorizontal: Spacing.xl,
     paddingVertical: Spacing.md,
     borderRadius: Radius.pill,
+  },
+
+  // Modal Theme
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: colors.background,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    padding: Spacing.xl,
+    paddingBottom: 40,
+  },
+  modalDragHandle: {
+    width: 40,
+    height: 4,
+    backgroundColor: colors.borderStrong,
+    borderRadius: Radius.pill,
+    alignSelf: 'center',
+    marginBottom: Spacing.xl,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.xl,
+  },
+  closeBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: Radius.pill,
+    backgroundColor: colors.surfaceVariant,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  themeGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.md,
+    marginBottom: Spacing.xxl,
+  },
+  themeOptionCard: {
+    width: '47%', // roughly half minus gap
+    backgroundColor: colors.surfaceVariant,
+    borderRadius: Radius.xl,
+    padding: Spacing.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+    aspectRatio: 1, // make it square-ish
+  },
+  themeCircleBorder: {
+    width: 56,
+    height: 56,
+    borderRadius: Radius.pill,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  themeCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: Radius.pill,
+  },
+  checkIcon: {
+    position: 'absolute',
+    top: Spacing.md,
+    right: Spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: Radius.pill,
+  },
+  modalConfirmBtn: {
+    backgroundColor: colors.primaryDark,
+    height: 56,
+    borderRadius: Radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
