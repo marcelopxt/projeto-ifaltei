@@ -239,7 +239,7 @@ export default function FaltaDetailsScreen() {
 }
 
 const themeStyles = (colors: ThemeColors) => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#FAF9F6' },
+  screen: { flex: 1, backgroundColor: colors.background },
   header: {
     height: 64,
     flexDirection: 'row',
@@ -261,7 +261,7 @@ const themeStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   infoCard: {
     flex: 1,
-    backgroundColor: '#F3F2EB',
+    backgroundColor: colors.surfaceVariant,
     borderRadius: Radius.lg,
     padding: Spacing.md,
   },
@@ -314,7 +314,7 @@ const themeStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F3F2EB',
+    backgroundColor: colors.surfaceVariant,
   },
   divider: {
     height: 1,
