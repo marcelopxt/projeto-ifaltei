@@ -3,7 +3,8 @@ import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Txt } from '@/components/Txt';
-import { Colors, FontFamily, Radius, Spacing } from '@/constants/theme';
+import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
+import { useTheme, useStyles } from '@/contexts/ThemeContext';
 
 type HistoryItem = {
   id: string;
@@ -22,19 +23,23 @@ const HISTORY: HistoryItem[] = [
 
 function Header() {
   const router = useRouter();
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
   return (
     <View style={styles.header}>
       <Pressable onPress={() => router.back()} hitSlop={12}>
-        <Ionicons name="arrow-back" size={24} color={Colors.textMuted} />
+        <Ionicons name="arrow-back" size={24} color={colors.textMuted} />
       </Pressable>
-      <Txt variant="title" color={Colors.primaryLogo}>IFaltei</Txt>
-      <Ionicons name="book-outline" size={24} color={Colors.text} />
+      <Txt variant="title" color={colors.primaryLogo}>IFaltei</Txt>
+      <Ionicons name="book-outline" size={24} color={colors.text} />
     </View>
   );
 }
 
 export default function SubjectDetailsScreen() {
   const { id } = useLocalSearchParams();
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
 
   return (
     <View style={styles.screen}>
@@ -43,15 +48,15 @@ export default function SubjectDetailsScreen() {
         
         {/* Title Section */}
         <View style={styles.titleSection}>
-          <Txt variant="eyebrow" color={Colors.warningText}>
+          <Txt variant="eyebrow" color={colors.warningText}>
             INFORMÁTICA / 1º SEMESTRE
           </Txt>
           <Txt variant="h1" style={{ fontSize: 40, lineHeight: 44 }}>Programação I</Txt>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginTop: Spacing.xs }}>
             <View style={styles.statusBadge}>
-              <Txt variant="caption" color={Colors.onPrimary}>Em Curso</Txt>
+              <Txt variant="caption" color={colors.onPrimary}>Em Curso</Txt>
             </View>
-            <Txt variant="body" color={Colors.textSecondary}>
+            <Txt variant="body" color={colors.textSecondary}>
               85% Pontuação de Presença
             </Txt>
           </View>
@@ -59,14 +64,14 @@ export default function SubjectDetailsScreen() {
 
         {/* Current Absences Card */}
         <View style={styles.absencesCard}>
-          <Txt variant="eyebrow" color={Colors.onPrimary} style={{ opacity: 0.8 }}>
+          <Txt variant="eyebrow" color={colors.onPrimary} style={{ opacity: 0.8 }}>
             FALTAS ATUAIS
           </Txt>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: Spacing.xs }}>
-            <Txt style={{ fontFamily: FontFamily.displayExtra, fontSize: 64, lineHeight: 70, color: Colors.onPrimary }}>
+            <Txt style={{ fontFamily: FontFamily.displayExtra, fontSize: 64, lineHeight: 70, color: colors.onPrimary }}>
               12
             </Txt>
-            <Txt variant="h3" color={Colors.onPrimary} style={{ opacity: 0.8 }}>
+            <Txt variant="h3" color={colors.onPrimary} style={{ opacity: 0.8 }}>
               / 20 Limite
             </Txt>
           </View>
@@ -76,8 +81,8 @@ export default function SubjectDetailsScreen() {
           </View>
 
           <View style={styles.infoRow}>
-            <Ionicons name="information-circle-outline" size={16} color={Colors.onPrimary} />
-            <Txt variant="caption" color={Colors.onPrimary} style={{ flex: 1 }}>
+            <Ionicons name="information-circle-outline" size={16} color={colors.onPrimary} />
+            <Txt variant="caption" color={colors.onPrimary} style={{ flex: 1 }}>
               Você pode faltar mais 8 aulas antes de reprovar.
             </Txt>
           </View>
@@ -85,10 +90,10 @@ export default function SubjectDetailsScreen() {
 
         {/* Warning Card */}
         <View style={styles.warningCard}>
-          <Ionicons name="warning-outline" size={24} color={Colors.warningText} />
+          <Ionicons name="warning-outline" size={24} color={colors.warningText} />
           <View style={{ gap: 2 }}>
-            <Txt variant="title" color={Colors.warningText}>Aviso de Proximidade</Txt>
-            <Txt variant="body" color={Colors.warningText} style={{ opacity: 0.8 }}>
+            <Txt variant="title" color={colors.warningText}>Aviso de Proximidade</Txt>
+            <Txt variant="body" color={colors.warningText} style={{ opacity: 0.8 }}>
               Aproximando-se do limite de 75%.
             </Txt>
           </View>
@@ -99,20 +104,20 @@ export default function SubjectDetailsScreen() {
           <View style={styles.historyHeader}>
             <View style={{ flex: 1, gap: 2 }}>
               <Txt variant="h2">Histórico</Txt>
-              <Txt variant="body" color={Colors.textSecondary}>
+              <Txt variant="body" color={colors.textSecondary}>
                 Lista detalhada de faltas registradas.
               </Txt>
             </View>
             <Pressable style={styles.filterBtn}>
-              <Ionicons name="filter" size={16} color={Colors.textSecondary} />
+              <Ionicons name="filter" size={16} color={colors.textSecondary} />
             </Pressable>
           </View>
 
           <View style={styles.historyList}>
             {HISTORY.map((item) => {
               const isPending = item.status === 'PENDENTE';
-              const badgeColor = isPending ? Colors.danger : Colors.success;
-              const badgeBg = isPending ? Colors.dangerContainer : Colors.successContainer;
+              const badgeColor = isPending ? colors.danger : colors.success;
+              const badgeBg = isPending ? colors.dangerContainer : colors.successContainer;
               const badgeIcon = isPending ? 'alert-circle-outline' : 'checkmark-circle-outline';
 
               return (
@@ -124,7 +129,7 @@ export default function SubjectDetailsScreen() {
                     </View>
                     <View style={styles.infoCol}>
                       <Txt variant="title">{item.title}</Txt>
-                      <Txt variant="caption" color={Colors.textSecondary}>
+                      <Txt variant="caption" color={colors.textSecondary}>
                         {item.details}
                       </Txt>
                     </View>
@@ -146,16 +151,16 @@ export default function SubjectDetailsScreen() {
       {/* Main FAB */}
       <View style={styles.fabContainer}>
         <Pressable style={styles.mainFab}>
-          <Ionicons name="add" size={20} color={Colors.onPrimary} />
-          <Txt variant="label" color={Colors.onPrimary}>Registrar Falta</Txt>
+          <Ionicons name="add" size={20} color={colors.onPrimary} />
+          <Txt variant="label" color={colors.onPrimary}>Registrar Falta</Txt>
         </Pressable>
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.background },
+const themeStyles = (colors: ThemeColors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   header: {
     height: 64,
     flexDirection: 'row',
@@ -172,7 +177,7 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
   },
   statusBadge: {
-    backgroundColor: Colors.primaryLogo,
+    backgroundColor: colors.primaryLogo,
     paddingHorizontal: Spacing.sm,
     paddingVertical: 2,
     borderRadius: Radius.pill,
@@ -180,7 +185,7 @@ const styles = StyleSheet.create({
 
   // Absences Card
   absencesCard: {
-    backgroundColor: Colors.primaryLogo,
+    backgroundColor: colors.primaryLogo,
     borderRadius: Radius.xl,
     padding: Spacing.xl,
     gap: Spacing.md,
@@ -195,7 +200,7 @@ const styles = StyleSheet.create({
     width: '60%',
     height: 8,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.onPrimary,
+    backgroundColor: colors.onPrimary,
   },
   infoRow: {
     flexDirection: 'row',
@@ -205,7 +210,7 @@ const styles = StyleSheet.create({
 
   // Warning Card
   warningCard: {
-    backgroundColor: Colors.warning,
+    backgroundColor: colors.warningContainer,
     borderRadius: Radius.xl,
     padding: Spacing.xl,
     flexDirection: 'row',
@@ -226,7 +231,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -234,7 +239,7 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   historyItem: {
-    backgroundColor: Colors.surfaceVariant,
+    backgroundColor: colors.surfaceVariant,
     borderRadius: Radius.lg,
     padding: Spacing.lg,
     flexDirection: 'row',
@@ -268,7 +273,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.xl,
   },
   mainFab: {
-    backgroundColor: Colors.primaryDark,
+    backgroundColor: colors.primaryDark,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,

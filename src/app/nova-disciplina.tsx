@@ -3,15 +3,18 @@ import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { Txt } from '@/components/Txt';
-import { Colors, FontFamily, Radius, Spacing } from '@/constants/theme';
+import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
+import { useTheme, useStyles } from '@/contexts/ThemeContext';
 
 function Header() {
   const router = useRouter();
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
   return (
     <View style={styles.header}>
       <Pressable onPress={() => router.back()} style={styles.backBtn} hitSlop={12}>
-        <Ionicons name="arrow-back" size={24} color={Colors.primaryLogo} />
-        <Txt variant="title" color={Colors.primaryLogo}>
+        <Ionicons name="arrow-back" size={24} color={colors.primaryLogo} />
+        <Txt variant="title" color={colors.primaryLogo}>
           Nova Disciplina
         </Txt>
       </Pressable>
@@ -20,16 +23,18 @@ function Header() {
 }
 
 function InputField({ label, placeholder, flex }: { label: string; placeholder: string; flex?: number }) {
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
   return (
     <View style={flex ? { flex } : undefined}>
-      <Txt variant="label" color={Colors.textSecondary} style={{ marginBottom: Spacing.xs }}>
+      <Txt variant="label" color={colors.textSecondary} style={{ marginBottom: Spacing.xs }}>
         {label}
       </Txt>
       <View style={styles.inputWrap}>
         <TextInput
           style={styles.input}
           placeholder={placeholder}
-          placeholderTextColor={Colors.textMuted}
+          placeholderTextColor={colors.textMuted}
         />
       </View>
     </View>
@@ -37,12 +42,15 @@ function InputField({ label, placeholder, flex }: { label: string; placeholder: 
 }
 
 export default function NovaDisciplinaScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
+
   return (
     <View style={styles.screen}>
       <Header />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.titleSection}>
-          <Txt variant="eyebrow" color={Colors.warningText}>
+          <Txt variant="eyebrow" color={colors.warningText}>
             CADASTRAR
           </Txt>
           <Txt variant="h1" style={{ fontSize: 36, lineHeight: 40 }}>Nova Disciplina</Txt>
@@ -51,19 +59,19 @@ export default function NovaDisciplinaScreen() {
         <View style={styles.summaryBanner}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
             <View style={styles.iconCircle}>
-              <Ionicons name="information" size={20} color={Colors.primaryLogo} />
+              <Ionicons name="information" size={20} color={colors.primaryLogo} />
             </View>
-            <Txt variant="title" color={Colors.onPrimary}>
+            <Txt variant="title" color={colors.onPrimary}>
               Resumo Acadêmico
             </Txt>
           </View>
-          <Txt variant="body" color={Colors.onPrimary}>
+          <Txt variant="body" color={colors.onPrimary}>
             Com 80h de carga horária e 25% de limite de faltas, você poderá faltar até
           </Txt>
-          <Txt variant="h2" color={Colors.onPrimary} style={{ marginVertical: Spacing.xs }}>
+          <Txt variant="h2" color={colors.onPrimary} style={{ marginVertical: Spacing.xs }}>
             20 horas
           </Txt>
-          <Txt variant="caption" color={Colors.onPrimary}>
+          <Txt variant="caption" color={colors.onPrimary}>
             sem comprometer sua aprovação.
           </Txt>
           <View style={styles.miniTrack}>
@@ -78,16 +86,16 @@ export default function NovaDisciplinaScreen() {
           <View style={{ flexDirection: 'row', gap: Spacing.md }}>
             <InputField label="Carga Horária (h)" placeholder="80" flex={1} />
             <View style={{ flex: 1 }}>
-              <Txt variant="label" color={Colors.textSecondary} style={{ marginBottom: Spacing.xs }}>
+              <Txt variant="label" color={colors.textSecondary} style={{ marginBottom: Spacing.xs }}>
                 Semestre
               </Txt>
               <View style={styles.inputWrap}>
                 <TextInput
                   style={[styles.input, { flex: 1 }]}
                   placeholder="2024.1"
-                  placeholderTextColor={Colors.textMuted}
+                  placeholderTextColor={colors.textMuted}
                 />
-                <Ionicons name="chevron-down" size={20} color={Colors.textMuted} />
+                <Ionicons name="chevron-down" size={20} color={colors.textMuted} />
               </View>
             </View>
           </View>
@@ -95,8 +103,8 @@ export default function NovaDisciplinaScreen() {
 
         <View style={styles.sliderCard}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md }}>
-            <Txt variant="label" color={Colors.textSecondary}>Limite de Faltas (%)</Txt>
-            <Txt variant="h2" color={Colors.primaryLogo}>25%</Txt>
+            <Txt variant="label" color={colors.textSecondary}>Limite de Faltas (%)</Txt>
+            <Txt variant="h2" color={colors.primaryLogo}>25%</Txt>
           </View>
           
           <View style={styles.sliderTrack}>
@@ -104,32 +112,32 @@ export default function NovaDisciplinaScreen() {
           </View>
 
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.sm }}>
-            <Txt variant="caption" color={Colors.textMuted} style={{ fontSize: 9 }}>MÍNIMO</Txt>
+            <Txt variant="caption" color={colors.textMuted} style={{ fontSize: 9 }}>MÍNIMO</Txt>
             <View style={styles.institutionalBadge}>
-              <Txt variant="caption" color={Colors.primaryLogo} style={{ fontSize: 9, fontFamily: FontFamily.bold }}>
+              <Txt variant="caption" color={colors.primaryLogo} style={{ fontSize: 9, fontFamily: FontFamily.bold }}>
                 PADRÃO INSTITUCIONAL
               </Txt>
             </View>
-            <Txt variant="caption" color={Colors.textMuted} style={{ fontSize: 9 }}>MÁXIMO</Txt>
+            <Txt variant="caption" color={colors.textMuted} style={{ fontSize: 9 }}>MÁXIMO</Txt>
           </View>
         </View>
 
         <View style={styles.actions}>
           <Pressable style={styles.btnPrimary}>
-            <Txt variant="label" color={Colors.onPrimary}>Salvar Disciplina</Txt>
+            <Txt variant="label" color={colors.onPrimary}>Salvar Disciplina</Txt>
           </Pressable>
           <Pressable style={styles.btnSecondary}>
-            <Txt variant="label" color={Colors.textSecondary}>Cancelar</Txt>
+            <Txt variant="label" color={colors.textSecondary}>Cancelar</Txt>
           </Pressable>
         </View>
 
         <View style={styles.infoBox}>
           <View style={styles.infoIconWrap}>
-            <Ionicons name="sparkles" size={24} color={Colors.warningText} />
+            <Ionicons name="sparkles" size={24} color={colors.warningText} />
           </View>
           <View style={{ flex: 1 }}>
             <Txt variant="label">Organização Automática</Txt>
-            <Txt variant="caption" color={Colors.textSecondary}>
+            <Txt variant="caption" color={colors.textSecondary}>
               Nós calculamos seu calendário acadêmico baseado na carga horária.
             </Txt>
           </View>
@@ -140,15 +148,15 @@ export default function NovaDisciplinaScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.background },
+const themeStyles = (colors: ThemeColors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   header: {
     height: 64,
     justifyContent: 'center',
     paddingHorizontal: Spacing.lg,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-    backgroundColor: Colors.surface,
+    borderBottomColor: colors.border,
+    backgroundColor: colors.surface,
   },
   backBtn: {
     flexDirection: 'row',
@@ -166,7 +174,7 @@ const styles = StyleSheet.create({
   
   // Banner
   summaryBanner: {
-    backgroundColor: Colors.primaryLogo,
+    backgroundColor: colors.primaryLogo,
     borderRadius: Radius.xl,
     padding: Spacing.xl,
   },
@@ -174,7 +182,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.onPrimary,
+    backgroundColor: colors.onPrimary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -188,7 +196,7 @@ const styles = StyleSheet.create({
     width: '25%',
     height: 6,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.onPrimary,
+    backgroundColor: colors.onPrimary,
   },
 
   // Form
@@ -198,7 +206,7 @@ const styles = StyleSheet.create({
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     height: 48,
@@ -207,33 +215,33 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: FontFamily.regular,
     fontSize: 16,
-    color: Colors.text,
+    color: colors.text,
   },
 
   // Slider
   sliderCard: {
-    backgroundColor: Colors.surfaceVariant,
+    backgroundColor: colors.surfaceVariant,
     borderRadius: Radius.xl,
     padding: Spacing.xl,
   },
   sliderTrack: {
     height: 8,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surfaceTrack,
+    backgroundColor: colors.surfaceTrack,
     justifyContent: 'center',
   },
   sliderThumb: {
     width: 24,
     height: 24,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.primaryLogo,
+    backgroundColor: colors.primaryLogo,
     position: 'absolute',
     left: '25%', // Visual indicator
     marginLeft: -12,
   },
   institutionalBadge: {
     borderWidth: 1,
-    borderColor: Colors.primaryLogo,
+    borderColor: colors.primaryLogo,
     borderRadius: Radius.pill,
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -244,7 +252,7 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   btnPrimary: {
-    backgroundColor: Colors.primaryDark,
+    backgroundColor: colors.primaryDark,
     height: 56,
     borderRadius: Radius.pill,
     alignItems: 'center',
@@ -258,7 +266,7 @@ const styles = StyleSheet.create({
 
   // Info Box
   infoBox: {
-    backgroundColor: Colors.surfaceVariant,
+    backgroundColor: colors.surfaceVariant,
     borderRadius: Radius.xl,
     padding: Spacing.lg,
     flexDirection: 'row',
@@ -269,7 +277,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: Radius.md,
-    backgroundColor: Colors.warning,
+    backgroundColor: colors.warningContainer,
     alignItems: 'center',
     justifyContent: 'center',
   },

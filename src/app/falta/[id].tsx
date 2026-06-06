@@ -3,28 +3,33 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Txt } from '@/components/Txt';
-import { Colors, FontFamily, Radius, Spacing } from '@/constants/theme';
+import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
+import { useTheme, useStyles } from '@/contexts/ThemeContext';
 
 function Header() {
   const router = useRouter();
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
   return (
     <View style={styles.header}>
       <Pressable onPress={() => router.back()} hitSlop={12} style={styles.backBtn}>
-        <Ionicons name="arrow-back" size={20} color={Colors.primaryLogo} />
-        <Txt variant="label" color={Colors.primaryLogo}>Detalhes da Falta</Txt>
+        <Ionicons name="arrow-back" size={20} color={colors.primaryLogo} />
+        <Txt variant="label" color={colors.primaryLogo}>Detalhes da Falta</Txt>
       </Pressable>
-      <Txt variant="title" color={Colors.text}>IFaltei</Txt>
+      <Txt variant="title" color={colors.text}>IFaltei</Txt>
     </View>
   );
 }
 
 function InfoBox({ icon, line1, line2 }: { icon: keyof typeof Ionicons.glyphMap; line1: string; line2: string }) {
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
   return (
     <View style={styles.infoBox}>
-      <Ionicons name={icon} size={18} color={Colors.primaryLogo} style={{ marginTop: 2 }} />
+      <Ionicons name={icon} size={18} color={colors.primaryLogo} style={{ marginTop: 2 }} />
       <View>
         <Txt variant="label">{line1}</Txt>
-        <Txt variant="body" color={Colors.textSecondary}>{line2}</Txt>
+        <Txt variant="body" color={colors.textSecondary}>{line2}</Txt>
       </View>
     </View>
   );
@@ -32,6 +37,8 @@ function InfoBox({ icon, line1, line2 }: { icon: keyof typeof Ionicons.glyphMap;
 
 export default function AbsenceDetailsScreen() {
   const { id } = useLocalSearchParams();
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
 
   return (
     <View style={styles.screen}>
@@ -40,7 +47,7 @@ export default function AbsenceDetailsScreen() {
         
         {/* Title Section */}
         <View style={styles.titleSection}>
-          <Txt variant="eyebrow" color={Colors.warningText}>
+          <Txt variant="eyebrow" color={colors.warningText}>
             HISTÓRICO DO CURSO
           </Txt>
           <Txt variant="h1" style={{ fontSize: 40, lineHeight: 44 }}>Algoritmos e Lógica</Txt>
@@ -56,15 +63,15 @@ export default function AbsenceDetailsScreen() {
         <View style={styles.statusCard}>
           <View style={styles.statusHeader}>
             <View style={styles.statusBadge}>
-              <Txt variant="caption" color={Colors.onPrimary} style={{ fontSize: 9, fontFamily: FontFamily.bold }}>
+              <Txt variant="caption" color={colors.onPrimary} style={{ fontSize: 9, fontFamily: FontFamily.bold }}>
                 ESTADO ATUAL
               </Txt>
             </View>
-            <Ionicons name="document-text-outline" size={24} color={Colors.onPrimary} />
+            <Ionicons name="document-text-outline" size={24} color={colors.onPrimary} />
           </View>
           <View style={{ gap: Spacing.xs }}>
-            <Txt variant="h3" color={Colors.onPrimary}>Status: Justificada</Txt>
-            <Txt variant="caption" color={Colors.onPrimary} style={{ opacity: 0.9 }}>
+            <Txt variant="h3" color={colors.onPrimary}>Status: Justificada</Txt>
+            <Txt variant="caption" color={colors.onPrimary} style={{ opacity: 0.9 }}>
               Um atestado médico foi anexado. Nota: Faltas justificadas explicam o motivo, 
               mas não reduzem a contagem total de RF.
             </Txt>
@@ -76,7 +83,7 @@ export default function AbsenceDetailsScreen() {
           <View style={styles.docsHeader}>
             <Txt variant="title" style={{ flex: 1 }}>Documentos{'\n'}Comprobatórios</Txt>
             <View style={styles.docsBadge}>
-              <Txt variant="caption" color={Colors.warningText} style={{ fontSize: 10, textAlign: 'center' }}>
+              <Txt variant="caption" color={colors.warningText} style={{ fontSize: 10, textAlign: 'center' }}>
                 Necessário para{'\n'}recurso de RF
               </Txt>
             </View>
@@ -84,42 +91,42 @@ export default function AbsenceDetailsScreen() {
 
           <View style={styles.uploadedDoc}>
             <View style={styles.pdfIcon}>
-              <Ionicons name="document" size={20} color={Colors.danger} />
+              <Ionicons name="document" size={20} color={colors.danger} />
             </View>
             <View style={{ flex: 1, gap: 2 }}>
               <Txt variant="label">atestado_medico_24_10.pdf</Txt>
-              <Txt variant="caption" color={Colors.textMuted}>Enviado em 25 Out, 2023 • 1.2 MB</Txt>
+              <Txt variant="caption" color={colors.textMuted}>Enviado em 25 Out, 2023 • 1.2 MB</Txt>
             </View>
             <Pressable hitSlop={12}>
-              <Ionicons name="trash-outline" size={20} color={Colors.textSecondary} />
+              <Ionicons name="trash-outline" size={20} color={colors.textSecondary} />
             </Pressable>
           </View>
 
           <Pressable style={styles.dashedBtn}>
-            <Ionicons name="cloud-upload-outline" size={24} color={Colors.textSecondary} />
+            <Ionicons name="cloud-upload-outline" size={24} color={colors.textSecondary} />
             <Txt variant="label">Enviar PDF</Txt>
           </Pressable>
 
           <Pressable style={styles.dashedBtn}>
-            <Ionicons name="camera-outline" size={24} color={Colors.textSecondary} />
+            <Ionicons name="camera-outline" size={24} color={colors.textSecondary} />
             <Txt variant="label">Tirar Foto</Txt>
           </Pressable>
         </View>
 
         {/* Zona de Perigo */}
         <View style={styles.dangerSection}>
-          <Txt variant="eyebrow" color={Colors.dangerStrong}>
+          <Txt variant="eyebrow" color={colors.dangerStrong}>
             ZONA DE PERIGO
           </Txt>
           <View style={styles.dangerCard}>
             <View style={{ gap: 2 }}>
-              <Txt variant="label" color={Colors.dangerStrong}>Excluir Registro de Falta</Txt>
-              <Txt variant="caption" color={Colors.dangerStrong}>
+              <Txt variant="label" color={colors.dangerStrong}>Excluir Registro de Falta</Txt>
+              <Txt variant="caption" color={colors.dangerStrong}>
                 Esta ação é permanente e resetará sua contagem para este dia.
               </Txt>
             </View>
             <Pressable style={styles.dangerBtn}>
-              <Txt variant="label" color={Colors.onPrimary}>Excluir Falta</Txt>
+              <Txt variant="label" color={colors.onPrimary}>Excluir Falta</Txt>
             </Pressable>
           </View>
         </View>
@@ -129,8 +136,8 @@ export default function AbsenceDetailsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.background },
+const themeStyles = (colors: ThemeColors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   header: {
     height: 64,
     flexDirection: 'row',
@@ -159,7 +166,7 @@ const styles = StyleSheet.create({
   },
   infoBox: {
     flex: 1,
-    backgroundColor: Colors.surfaceVariant,
+    backgroundColor: colors.surfaceVariant,
     borderRadius: Radius.lg,
     padding: Spacing.lg,
     flexDirection: 'row',
@@ -168,7 +175,7 @@ const styles = StyleSheet.create({
 
   // Status Card
   statusCard: {
-    backgroundColor: Colors.primaryLogo,
+    backgroundColor: colors.primaryLogo,
     borderRadius: Radius.xl,
     padding: Spacing.xl,
     gap: Spacing.lg,
@@ -196,13 +203,13 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xs,
   },
   docsBadge: {
-    backgroundColor: Colors.warningContainer,
+    backgroundColor: colors.warningContainer,
     paddingHorizontal: Spacing.sm,
     paddingVertical: 4,
     borderRadius: Radius.sm,
   },
   uploadedDoc: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
     borderRadius: Radius.md,
     padding: Spacing.md,
     flexDirection: 'row',
@@ -213,14 +220,14 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: Radius.sm,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   dashedBtn: {
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: Colors.borderStrong,
+    borderColor: colors.borderStrong,
     borderRadius: Radius.md,
     padding: Spacing.lg,
     alignItems: 'center',
@@ -233,13 +240,13 @@ const styles = StyleSheet.create({
     marginTop: Spacing.md,
   },
   dangerCard: {
-    backgroundColor: Colors.dangerContainer,
+    backgroundColor: colors.dangerContainer,
     borderRadius: Radius.md,
     padding: Spacing.lg,
     gap: Spacing.lg,
   },
   dangerBtn: {
-    backgroundColor: Colors.dangerStrong,
+    backgroundColor: colors.dangerStrong,
     paddingVertical: Spacing.md,
     borderRadius: Radius.pill,
     alignItems: 'center',
