@@ -1,9 +1,10 @@
 import { useState, useCallback } from 'react';
-import { View, StyleSheet, ScrollView, Pressable, Alert } from 'react-native';
+import { View, StyleSheet, ScrollView, Pressable, Alert, Modal, Image } from 'react-native';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
+import * as Sharing from 'expo-sharing';
 
 import { Txt } from '@/components/Txt';
 import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
@@ -41,6 +42,7 @@ export default function FaltaDetailsScreen() {
   const db = useBancoDeDados();
 
   const [falta, setFalta] = useState<(Falta & { disciplina_nome: string }) | null>(null);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   const fetchFalta = async () => {
     if (!id) return;
@@ -90,6 +92,21 @@ export default function FaltaDetailsScreen() {
     } catch (error) {
       console.error(error);
       Alert.alert('Erro', 'Falha ao selecionar imagem.');
+    }
+  };
+
+  const handleViewDocument = async () => {
+    if (!falta?.documento_uri) return;
+    const uri = falta.documento_uri.toLowerCase();
+    if (uri.endsWith('.jpg') || uri.endsWith('.jpeg') || uri.endsWith('.png')) {
+      setPreviewImage(falta.documento_uri);
+    } else {
+      const isAvailable = await Sharing.isAvailableAsync();
+      if (isAvailable) {
+        await Sharing.shareAsync(falta.documento_uri);
+      } else {
+        Alert.alert('Erro', 'Não é possível abrir este arquivo neste dispositivo.');
+      }
     }
   };
 
@@ -191,18 +208,18 @@ export default function FaltaDetailsScreen() {
           </View>
 
           {falta.documento_uri ? (
-            <View style={styles.docItem}>
+            <Pressable style={styles.docItem} onPress={handleViewDocument}>
               <View style={styles.docIconWrap}>
                 <Ionicons name="document-text" size={24} color={colors.danger} />
               </View>
               <View style={{ flex: 1 }}>
                 <Txt variant="label" numberOfLines={1}>{falta.documento_nome}</Txt>
-                <Txt variant="caption" color={colors.textSecondary}>Anexado ao app</Txt>
+                <Txt variant="caption" color={colors.textSecondary}>Toque para visualizar</Txt>
               </View>
               <Pressable onPress={handleRemoveDocument} hitSlop={12} style={{ padding: Spacing.xs }}>
                 <Ionicons name="trash-outline" size={20} color={colors.textSecondary} />
               </Pressable>
-            </View>
+            </Pressable>
           ) : (
             <View style={styles.uploadRow}>
               <Pressable style={styles.uploadBtn} onPress={handlePickDocument}>
@@ -234,6 +251,18 @@ export default function FaltaDetailsScreen() {
         </View>
 
       </ScrollView>
+
+      {/* Image Preview Modal */}
+      <Modal visible={!!previewImage} transparent={true} animationType="fade" onRequestClose={() => setPreviewImage(null)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.9)', justifyContent: 'center', alignItems: 'center' }}>
+          <Pressable style={{ position: 'absolute', top: 60, right: 20, zIndex: 10, padding: 10 }} onPress={() => setPreviewImage(null)}>
+            <Ionicons name="close" size={32} color="#fff" />
+          </Pressable>
+          {previewImage && (
+            <Image source={{ uri: previewImage }} style={{ width: '100%', height: '80%', resizeMode: 'contain' }} />
+          )}
+        </View>
+      </Modal>
     </View>
   );
 }
