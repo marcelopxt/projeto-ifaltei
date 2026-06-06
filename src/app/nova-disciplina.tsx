@@ -54,7 +54,6 @@ export default function NovaDisciplinaScreen() {
 
   const [nome, setNome] = useState('');
   const [area, setArea] = useState('');
-  const [semestre, setSemestre] = useState('');
   const [totalAulas, setTotalAulas] = useState('40');
   const [limit, setLimit] = useState(25);
   const [trackWidth, setTrackWidth] = useState(1);
@@ -72,7 +71,7 @@ export default function NovaDisciplinaScreen() {
   const handleSave = async () => {
     if (!nome.trim() || !totalAulas) return;
     try {
-      await db.adicionarDisciplina(nome, area, Number(totalAulas) || 0, limit, semestre);
+      await db.adicionarDisciplina(nome, area, Number(totalAulas) || 0, limit);
       router.back();
     } catch (error) {
       console.error(error);
@@ -127,30 +126,13 @@ export default function NovaDisciplinaScreen() {
             onChangeText={setArea}
           />
           
-          <View style={{ flexDirection: 'row', gap: Spacing.md }}>
-            <InputField 
-              label="Total de Aulas" 
-              placeholder="40" 
-              flex={1} 
-              value={totalAulas}
-              onChangeText={setTotalAulas}
-              keyboardType="numeric"
-            />
-            <View style={{ flex: 1 }}>
-              <Txt variant="label" color={colors.textSecondary} style={{ marginBottom: Spacing.xs }}>
-                Semestre
-              </Txt>
-              <View style={styles.inputWrap}>
-                <TextInput
-                  style={[styles.input, { flex: 1 }]}
-                  placeholder="2024.1"
-                  placeholderTextColor={colors.textMuted}
-                  value={semestre}
-                  onChangeText={setSemestre}
-                />
-              </View>
-            </View>
-          </View>
+          <InputField 
+            label="Total de Aulas" 
+            placeholder="40" 
+            value={totalAulas}
+            onChangeText={setTotalAulas}
+            keyboardType="numeric"
+          />
         </View>
 
         <View style={styles.sliderCard}>

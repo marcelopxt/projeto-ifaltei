@@ -32,20 +32,18 @@ export function useBancoDeDados() {
     nome: string, 
     area_estudo: string, 
     total_aulas: number, 
-    limite_faltas_percentual: number, 
-    semestre: string
+    limite_faltas_percentual: number
   ) {
     const statement = await db.prepareAsync(
       `INSERT INTO disciplinas (nome, area_estudo, total_aulas, limite_faltas_percentual, semestre) 
-       VALUES ($nome, $area_estudo, $total_aulas, $limite_faltas_percentual, $semestre)`
+       VALUES ($nome, $area_estudo, $total_aulas, $limite_faltas_percentual, null)`
     );
     try {
       const result = await statement.executeAsync({
         $nome: nome,
         $area_estudo: area_estudo,
         $total_aulas: total_aulas,
-        $limite_faltas_percentual: limite_faltas_percentual,
-        $semestre: semestre
+        $limite_faltas_percentual: limite_faltas_percentual
       });
       return result.lastInsertRowId;
     } finally {
@@ -111,13 +109,12 @@ export function useBancoDeDados() {
     nome: string, 
     area_estudo: string, 
     total_aulas: number, 
-    limite_faltas_percentual: number, 
-    semestre: string
+    limite_faltas_percentual: number
   ) {
     const statement = await db.prepareAsync(
       `UPDATE disciplinas 
        SET nome = $nome, area_estudo = $area_estudo, total_aulas = $total_aulas, 
-           limite_faltas_percentual = $limite_faltas_percentual, semestre = $semestre
+           limite_faltas_percentual = $limite_faltas_percentual, semestre = null
        WHERE id = $id`
     );
     try {
@@ -126,8 +123,7 @@ export function useBancoDeDados() {
         $nome: nome,
         $area_estudo: area_estudo,
         $total_aulas: total_aulas,
-        $limite_faltas_percentual: limite_faltas_percentual,
-        $semestre: semestre
+        $limite_faltas_percentual: limite_faltas_percentual
       });
     } finally {
       await statement.finalizeAsync();
