@@ -24,8 +24,8 @@ function SubjectCard({ subject }: { subject: Disciplina & { total_faltas: number
   const { colors } = useTheme();
   const styles = useStyles(themeStyles);
   
-  const limit = Math.round((subject.carga_horaria || 0) * ((subject.limite_faltas_percentual || 0) / 100));
-  const absences = subject.total_faltas;
+  const limit = Math.round((subject.total_aulas || 0) * ((subject.limite_faltas_percentual || 0) / 100));
+  const absences = subject.total_faltas || 0;
   const percent = limit > 0 ? Math.round((absences / limit) * 100) : 0;
   const status = getSubjectStatus(absences, limit, colors);
 
