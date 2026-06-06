@@ -53,7 +53,6 @@ export default function NovaDisciplinaScreen() {
   const db = useBancoDeDados();
 
   const [nome, setNome] = useState('');
-  const [area, setArea] = useState('');
   const [totalAulas, setTotalAulas] = useState('40');
   const [limit, setLimit] = useState(25);
   const [trackWidth, setTrackWidth] = useState(1);
@@ -71,7 +70,7 @@ export default function NovaDisciplinaScreen() {
   const handleSave = async () => {
     if (!nome.trim() || !totalAulas) return;
     try {
-      await db.adicionarDisciplina(nome, area, Number(totalAulas) || 0, limit);
+      await db.adicionarDisciplina(nome, Number(totalAulas) || 0, limit);
       router.back();
     } catch (error) {
       console.error(error);
@@ -119,13 +118,6 @@ export default function NovaDisciplinaScreen() {
             value={nome}
             onChangeText={setNome}
           />
-          <InputField 
-            label="Área de Estudo" 
-            placeholder="Ex: Tecnologia, Humanas, Saúde" 
-            value={area}
-            onChangeText={setArea}
-          />
-          
           <InputField 
             label="Total de Aulas" 
             placeholder="40" 

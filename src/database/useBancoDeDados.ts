@@ -3,7 +3,6 @@ import { useSQLiteContext } from 'expo-sqlite';
 export type Disciplina = {
   id: number;
   nome: string;
-  area_estudo: string | null;
   total_aulas: number;
   limite_faltas_percentual: number;
   semestre: string | null;
@@ -30,18 +29,16 @@ export function useBancoDeDados() {
 
   async function adicionarDisciplina(
     nome: string, 
-    area_estudo: string, 
     total_aulas: number, 
     limite_faltas_percentual: number
   ) {
     const statement = await db.prepareAsync(
       `INSERT INTO disciplinas (nome, area_estudo, total_aulas, limite_faltas_percentual, semestre) 
-       VALUES ($nome, $area_estudo, $total_aulas, $limite_faltas_percentual, null)`
+       VALUES ($nome, null, $total_aulas, $limite_faltas_percentual, null)`
     );
     try {
       const result = await statement.executeAsync({
         $nome: nome,
-        $area_estudo: area_estudo,
         $total_aulas: total_aulas,
         $limite_faltas_percentual: limite_faltas_percentual
       });
@@ -107,13 +104,12 @@ export function useBancoDeDados() {
   async function editarDisciplina(
     id: number,
     nome: string, 
-    area_estudo: string, 
     total_aulas: number, 
     limite_faltas_percentual: number
   ) {
     const statement = await db.prepareAsync(
       `UPDATE disciplinas 
-       SET nome = $nome, area_estudo = $area_estudo, total_aulas = $total_aulas, 
+       SET nome = $nome, area_estudo = null, total_aulas = $total_aulas, 
            limite_faltas_percentual = $limite_faltas_percentual, semestre = null
        WHERE id = $id`
     );
@@ -121,7 +117,6 @@ export function useBancoDeDados() {
       await statement.executeAsync({
         $id: id,
         $nome: nome,
-        $area_estudo: area_estudo,
         $total_aulas: total_aulas,
         $limite_faltas_percentual: limite_faltas_percentual
       });

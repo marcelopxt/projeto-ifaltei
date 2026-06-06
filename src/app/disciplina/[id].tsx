@@ -89,7 +89,7 @@ export default function SubjectDetailsScreen() {
         {/* Title Section */}
         <View style={styles.titleSection}>
           <Txt variant="eyebrow" color={colors.warningText}>
-            {subject.area_estudo ? subject.area_estudo.toUpperCase() : 'GERAL'}
+            DISCIPLINA
           </Txt>
           <Txt variant="h1" style={{ fontSize: 40, lineHeight: 44 }}>{subject.nome}</Txt>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginTop: Spacing.xs }}>

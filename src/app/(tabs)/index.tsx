@@ -143,9 +143,6 @@ function SubjectCard({ subject }: { subject: ProcessedSubject }) {
           </View>
           <View style={{ flex: 1 }}>
             <Txt variant="title">{subject.nome}</Txt>
-            <Txt variant="body" color={colors.textMuted}>
-              {subject.area_estudo || 'Geral'}
-            </Txt>
           </View>
         </View>
 
