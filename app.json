@@ -16,12 +16,6 @@
         "barStyle": "dark-content",
         "backgroundColor": "#FFFFFF"
       },
-      "adaptiveIcon": {
-        "backgroundColor": "#dcfce7",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
-      },
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -46,6 +40,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "4acf4be1-8b7f-45f0-9e10-2eedb1f29f18"
+      }
     }
   }
 }
