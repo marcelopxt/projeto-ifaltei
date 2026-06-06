@@ -4,7 +4,8 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native
 
 import { Txt } from '@/components/Txt';
 import { TopAppBar } from '@/components/TopAppBar';
-import { Colors, FontFamily, Radius, Spacing } from '@/constants/theme';
+import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
+import { useTheme, useStyles } from '@/contexts/ThemeContext';
 
 type SubjectData = {
   id: string;
@@ -22,20 +23,23 @@ const SUBJECTS: SubjectData[] = [
   { id: '4', name: 'Inglês', subtitle: 'Escrita Técnica', absences: 2, limit: 20, icon: 'globe-outline' },
 ];
 
-function getSubjectStatus(absences: number, limit: number) {
+function getSubjectStatus(absences: number, limit: number, colors: ThemeColors) {
   const percent = limit > 0 ? absences / limit : 0;
   if (percent >= 0.75) {
-    return { level: 'CRÍTICO', color: Colors.danger, bg: Colors.dangerContainer, text: Colors.onPrimary };
+    return { level: 'CRÍTICO', color: colors.danger, bg: colors.dangerContainer, text: colors.onPrimary };
   }
   if (percent >= 0.5) {
-    return { level: 'ATENÇÃO', color: Colors.warning, bg: Colors.warningContainer, text: Colors.warningText };
+    return { level: 'ATENÇÃO', color: colors.warning, bg: colors.warningContainer, text: colors.warningText };
   }
-  return { level: 'SAUDÁVEL', color: Colors.success, bg: Colors.successContainer, text: Colors.onSuccessContainer };
+  return { level: 'SAUDÁVEL', color: colors.success, bg: colors.successContainer, text: colors.onSuccessContainer };
 }
 
 function SubjectCard({ subject }: { subject: SubjectData }) {
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
+  
   const percent = subject.limit > 0 ? Math.round((subject.absences / subject.limit) * 100) : 0;
-  const status = getSubjectStatus(subject.absences, subject.limit);
+  const status = getSubjectStatus(subject.absences, subject.limit, colors);
 
   return (
     <Link href={`/disciplina/${subject.id}`} asChild>
@@ -44,8 +48,8 @@ function SubjectCard({ subject }: { subject: SubjectData }) {
           <View style={[styles.iconBox, { backgroundColor: status.bg }]}>
             <Ionicons name={subject.icon} size={20} color={status.color} />
           </View>
-          <View style={[styles.badge, { backgroundColor: status.level === 'CRÍTICO' ? Colors.danger : status.bg }]}>
-            <Txt variant="caption" color={status.level === 'CRÍTICO' ? Colors.onPrimary : status.text} style={{ fontSize: 9, fontFamily: FontFamily.bold }}>
+          <View style={[styles.badge, { backgroundColor: status.level === 'CRÍTICO' ? colors.danger : status.bg }]}>
+            <Txt variant="caption" color={status.level === 'CRÍTICO' ? colors.onPrimary : status.text} style={{ fontSize: 9, fontFamily: FontFamily.bold }}>
               {status.level}
             </Txt>
           </View>
@@ -53,7 +57,7 @@ function SubjectCard({ subject }: { subject: SubjectData }) {
 
         <View style={{ gap: 2 }}>
           <Txt variant="title">{subject.name}</Txt>
-          <Txt variant="caption" color={Colors.textSecondary}>
+          <Txt variant="caption" color={colors.textSecondary}>
             {subject.subtitle}
           </Txt>
         </View>
@@ -64,9 +68,9 @@ function SubjectCard({ subject }: { subject: SubjectData }) {
               <Txt style={{ fontFamily: FontFamily.displayExtra, fontSize: 32, lineHeight: 36, color: status.color }}>
                 {subject.absences}
               </Txt>
-              <Txt variant="body" color={Colors.textMuted}>/ {subject.limit}</Txt>
+              <Txt variant="body" color={colors.textMuted}>/ {subject.limit}</Txt>
             </View>
-            <Txt variant="eyebrow" color={Colors.textMuted} style={{ fontSize: 10 }}>
+            <Txt variant="eyebrow" color={colors.textMuted} style={{ fontSize: 10 }}>
               LIMITE {percent}%
             </Txt>
           </View>
@@ -81,27 +85,30 @@ function SubjectCard({ subject }: { subject: SubjectData }) {
 }
 
 export default function DisciplinasScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
+
   return (
     <View style={styles.screen}>
       <TopAppBar />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         
         <View style={styles.hero}>
-          <Txt variant="eyebrow" color={Colors.primaryLogo}>
+          <Txt variant="eyebrow" color={colors.primaryLogo}>
             SEMESTRE ATUAL
           </Txt>
           <Txt variant="h1" style={{ fontSize: 36, lineHeight: 40 }}>Portfólio{'\n'}Acadêmico</Txt>
-          <Txt variant="body" color={Colors.textSecondary}>
+          <Txt variant="body" color={colors.textSecondary}>
             Gerencie seu limite de faltas com precisão. Mantenha sua contagem de ausências dentro dos limites estabelecidos para garantir o sucesso acadêmico.
           </Txt>
         </View>
 
         <View style={styles.searchBar}>
-          <Ionicons name="search" size={20} color={Colors.textMuted} />
+          <Ionicons name="search" size={20} color={colors.textMuted} />
           <TextInput
             style={styles.searchInput}
             placeholder="Filtrar disciplinas..."
-            placeholderTextColor={Colors.textMuted}
+            placeholderTextColor={colors.textMuted}
           />
         </View>
 
@@ -113,11 +120,11 @@ export default function DisciplinasScreen() {
           <Link href="/nova-disciplina" asChild>
             <Pressable style={styles.newSubjectCard}>
               <View style={styles.newSubjectIcon}>
-                <Ionicons name="add" size={24} color={Colors.primaryLogo} />
+                <Ionicons name="add" size={24} color={colors.primaryLogo} />
               </View>
               <View style={{ alignItems: 'center', gap: 2 }}>
                 <Txt variant="label">Nova Disciplina</Txt>
-                <Txt variant="caption" color={Colors.textMuted}>
+                <Txt variant="caption" color={colors.textMuted}>
                   Adicione um novo desafio acadêmico
                 </Txt>
               </View>
@@ -126,33 +133,33 @@ export default function DisciplinasScreen() {
         </View>
 
         <View style={styles.banner}>
-          <Txt variant="h2" color={Colors.onPrimary}>
+          <Txt variant="h2" color={colors.onPrimary}>
             Organize seu{'\n'}semestre com{'\n'}precisão.
           </Txt>
           <Pressable style={styles.bannerBtn}>
-            <Txt variant="label" color={Colors.primaryDark}>Ver Relatório do Semestre</Txt>
-            <Ionicons name="arrow-forward" size={16} color={Colors.primaryDark} />
+            <Txt variant="label" color={colors.primaryDark}>Ver Relatório do Semestre</Txt>
+            <Ionicons name="arrow-forward" size={16} color={colors.primaryDark} />
           </Pressable>
         </View>
 
       </ScrollView>
 
       <Pressable style={styles.fab}>
-        <Ionicons name="add" size={32} color={Colors.onPrimary} />
+        <Ionicons name="add" size={32} color={colors.onPrimary} />
       </Pressable>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.background },
+const themeStyles = (colors: ThemeColors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: Spacing.xl, gap: Spacing.xl, paddingBottom: 120 },
   hero: { gap: Spacing.xs },
   
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
     borderRadius: Radius.pill,
     paddingHorizontal: Spacing.lg,
     height: 48,
@@ -162,13 +169,13 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: FontFamily.regular,
     fontSize: 16,
-    color: Colors.text,
+    color: colors.text,
   },
 
   list: { gap: Spacing.lg },
 
   subjectCard: {
-    backgroundColor: Colors.surfaceVariant,
+    backgroundColor: colors.surfaceVariant,
     borderRadius: Radius.xl,
     padding: Spacing.xl,
     gap: Spacing.lg,
@@ -202,7 +209,7 @@ const styles = StyleSheet.create({
   track: {
     height: 6,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surfaceTrack,
+    backgroundColor: colors.surfaceTrack,
     overflow: 'hidden',
   },
   fill: {
@@ -213,7 +220,7 @@ const styles = StyleSheet.create({
   newSubjectCard: {
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: Colors.borderStrong,
+    borderColor: colors.borderStrong,
     borderRadius: Radius.xl,
     padding: Spacing.xl,
     alignItems: 'center',
@@ -223,13 +230,13 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   banner: {
-    backgroundColor: Colors.primaryLogo,
+    backgroundColor: colors.primaryLogo,
     borderRadius: Radius.xl,
     padding: Spacing.xl,
     gap: Spacing.xl,
@@ -252,7 +259,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.primaryLogo,
+    backgroundColor: colors.primaryLogo,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',

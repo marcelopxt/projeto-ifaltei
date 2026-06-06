@@ -4,7 +4,8 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Txt } from '@/components/Txt';
 import { TopAppBar } from '@/components/TopAppBar';
-import { Colors, FontFamily, Radius, Spacing } from '@/constants/theme';
+import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
+import { useTheme, useStyles } from '@/contexts/ThemeContext';
 
 type CriticalSubject = {
   name: string;
@@ -35,6 +36,7 @@ const CRITICAL_SUBJECTS: CriticalSubject[] = [
 ];
 
 function ProgressBar({ percent, color }: { percent: number; color: string }) {
+  const styles = useStyles(themeStyles);
   return (
     <View style={styles.track}>
       <View style={[styles.fill, { width: `${percent}%`, backgroundColor: color }]} />
@@ -43,62 +45,66 @@ function ProgressBar({ percent, color }: { percent: number; color: string }) {
 }
 
 function RiskCard() {
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
   return (
     <View style={styles.riskCard}>
       <View style={styles.rowGap8}>
-        <Ionicons name="warning" size={18} color={Colors.warningText} />
-        <Txt variant="eyebrow" color={Colors.warningText}>
+        <Ionicons name="warning" size={18} color={colors.warningText} />
+        <Txt variant="eyebrow" color={colors.warningText}>
           Nível de risco
         </Txt>
       </View>
       <Txt
-        color={Colors.warningText}
+        color={colors.warningText}
         style={{ fontFamily: FontFamily.displayExtra, fontSize: 36, lineHeight: 42 }}>
         Moderado
       </Txt>
-      <Txt variant="body" color={Colors.textSecondary}>
+      <Txt variant="body" color={colors.textSecondary}>
         Você está próximo do limite em 2 disciplinas. Tenha cautela nas próximas 3 semanas.
       </Txt>
-      <ProgressBar percent={67} color={Colors.warningText} />
+      <ProgressBar percent={67} color={colors.warningText} />
     </View>
   );
 }
 
 function HeroStatsCard() {
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
   return (
     <View style={styles.heroStats}>
       <View style={styles.decorCircle} />
       <View style={styles.heroTop}>
         <View style={{ flex: 1 }}>
-          <Txt variant="caption" color={Colors.onPrimary} style={{ opacity: 0.85 }}>
+          <Txt variant="caption" color={colors.onPrimary} style={{ opacity: 0.85 }}>
             Frequência Geral
           </Txt>
           <Txt
-            color={Colors.onPrimary}
+            color={colors.onPrimary}
             style={{ fontFamily: FontFamily.displayExtra, fontSize: 48, lineHeight: 52 }}>
             88.4%
           </Txt>
         </View>
         <View style={styles.heroIcon}>
-          <Ionicons name="trending-up" size={26} color={Colors.surfaceTint} />
+          <Ionicons name="trending-up" size={26} color={colors.surfaceTint} />
         </View>
       </View>
       <View style={styles.heroDivider} />
       <View style={styles.heroBottom}>
         <View style={{ flex: 1 }}>
-          <Txt variant="eyebrow" color={Colors.onPrimary} style={{ opacity: 0.8 }}>
+          <Txt variant="eyebrow" color={colors.onPrimary} style={{ opacity: 0.8 }}>
             Total de Faltas
           </Txt>
-          <Txt variant="title" color={Colors.onPrimary}>
+          <Txt variant="title" color={colors.onPrimary}>
             12 Aulas
           </Txt>
         </View>
         <View style={styles.heroVLine} />
         <View style={{ flex: 1 }}>
-          <Txt variant="eyebrow" color={Colors.onPrimary} style={{ opacity: 0.8 }}>
+          <Txt variant="eyebrow" color={colors.onPrimary} style={{ opacity: 0.8 }}>
             Limite Seguro
           </Txt>
-          <Txt variant="title" color={Colors.onPrimary}>
+          <Txt variant="title" color={colors.onPrimary}>
             18 Disponíveis
           </Txt>
         </View>
@@ -108,10 +114,12 @@ function HeroStatsCard() {
 }
 
 function SubjectCard({ subject }: { subject: CriticalSubject }) {
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
   const critical = subject.level === 'critical';
-  const accent = critical ? Colors.danger : Colors.warning;
-  const chipBg = critical ? Colors.dangerContainer : Colors.warningContainer;
-  const chipText = critical ? Colors.onDangerContainer : Colors.warningText;
+  const accent = critical ? colors.danger : colors.warning;
+  const chipBg = critical ? colors.dangerContainer : colors.warningContainer;
+  const chipText = critical ? colors.onDangerContainer : colors.warningText;
   const tag = critical ? 'Risco Crítico' : 'Atenção';
 
   return (
@@ -121,19 +129,19 @@ function SubjectCard({ subject }: { subject: CriticalSubject }) {
           <Ionicons
             name={critical ? 'alert' : 'time'}
             size={28}
-            color={Colors.onPrimary}
+            color={colors.onPrimary}
           />
         </View>
         <View style={{ flex: 1 }}>
           <Txt variant="title">{subject.name}</Txt>
-          <Txt variant="body" color={Colors.textMuted}>
+          <Txt variant="body" color={colors.textMuted}>
             {subject.teacher}
           </Txt>
         </View>
       </View>
 
       <View style={styles.subjectMeta}>
-        <Txt variant="label" color={Colors.textSecondary}>
+        <Txt variant="label" color={colors.textSecondary}>
           {subject.absences} / {subject.limit} FALTAS
         </Txt>
         <Txt variant="label" color={accent}>
@@ -152,25 +160,29 @@ function SubjectCard({ subject }: { subject: CriticalSubject }) {
 }
 
 function NextClassCard() {
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
   return (
     <View style={styles.nextClass}>
       <View style={{ flex: 1, gap: Spacing.xs }}>
         <Txt variant="title">Próxima Aula</Txt>
-        <Txt variant="body" color={Colors.textSecondary}>
+        <Txt variant="body" color={colors.textSecondary}>
           Redes de Computadores
         </Txt>
-        <Txt variant="label" color={Colors.primary}>
+        <Txt variant="label" color={colors.primary}>
           Começa em 45 min • Sala 402
         </Txt>
       </View>
       <View style={styles.nextClassIcon}>
-        <Ionicons name="time-outline" size={22} color={Colors.primary} />
+        <Ionicons name="time-outline" size={22} color={colors.primary} />
       </View>
     </View>
   );
 }
 
 export default function DashboardScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
   return (
     <View style={styles.screen}>
       <TopAppBar />
@@ -178,15 +190,15 @@ export default function DashboardScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
-          <Txt variant="eyebrow" color={Colors.primary}>
+          <Txt variant="eyebrow" color={colors.primary}>
             Visão Geral Acadêmica
           </Txt>
           <Txt
-            color={Colors.text}
+            color={colors.text}
             style={{ fontFamily: FontFamily.displayExtra, fontSize: 40, lineHeight: 44 }}>
             Semestre Atual: 2024.1
           </Txt>
-          <Txt variant="bodyLarge" color={Colors.textSecondary}>
+          <Txt variant="bodyLarge" color={colors.textSecondary}>
             Gerencie sua frequência com precisão cirúrgica.
           </Txt>
         </View>
@@ -197,16 +209,16 @@ export default function DashboardScreen() {
         <View style={styles.sectionHeader}>
           <View style={{ flex: 1 }}>
             <Txt variant="h1">Disciplinas Críticas</Txt>
-            <Txt variant="bodyLarge" color={Colors.textSecondary}>
+            <Txt variant="bodyLarge" color={colors.textSecondary}>
               Itens que exigem atenção imediata
             </Txt>
           </View>
           <Link href="/disciplinas" asChild>
             <Pressable style={styles.linkBtn}>
-              <Txt variant="label" color={Colors.primary}>
+              <Txt variant="label" color={colors.primary}>
                 Ver Grade
               </Txt>
-              <Ionicons name="arrow-forward" size={16} color={Colors.primary} />
+              <Ionicons name="arrow-forward" size={16} color={colors.primary} />
             </Pressable>
           </Link>
         </View>
@@ -221,8 +233,8 @@ export default function DashboardScreen() {
       </ScrollView>
 
       <Pressable style={styles.fab}>
-        <Ionicons name="add" size={22} color={Colors.onPrimary} />
-        <Txt variant="label" color={Colors.onPrimary} style={{ fontSize: 16 }}>
+        <Ionicons name="add" size={22} color={colors.onPrimary} />
+        <Txt variant="label" color={colors.onPrimary} style={{ fontSize: 16 }}>
           Lançar Falta
         </Txt>
       </Pressable>
@@ -230,10 +242,10 @@ export default function DashboardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const themeStyles = (colors: ThemeColors) => StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   content: {
     padding: Spacing.xl,
@@ -250,7 +262,7 @@ const styles = StyleSheet.create({
   },
   // Risk card
   riskCard: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
     borderRadius: Radius.xl,
     padding: Spacing.xl,
     gap: Spacing.md,
@@ -258,7 +270,7 @@ const styles = StyleSheet.create({
   track: {
     height: 8,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surfaceTrack,
+    backgroundColor: colors.surfaceTrack,
     overflow: 'hidden',
   },
   fill: {
@@ -267,7 +279,7 @@ const styles = StyleSheet.create({
   },
   // Hero stats card
   heroStats: {
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
     borderRadius: Radius.xl,
     padding: Spacing.xl,
     gap: Spacing.lg,
@@ -278,7 +290,7 @@ const styles = StyleSheet.create({
     width: 220,
     height: 220,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.onPrimary,
+    backgroundColor: colors.onPrimary,
     opacity: 0.06,
     right: -60,
     top: -60,
@@ -323,7 +335,7 @@ const styles = StyleSheet.create({
   },
   // Subject card
   subjectCard: {
-    backgroundColor: Colors.surfaceVariant,
+    backgroundColor: colors.surfaceVariant,
     borderRadius: Radius.md,
     padding: Spacing.lg,
     gap: Spacing.md,
@@ -353,7 +365,7 @@ const styles = StyleSheet.create({
   },
   // Next class
   nextClass: {
-    backgroundColor: Colors.surfaceTrack,
+    backgroundColor: colors.surfaceTrack,
     borderRadius: Radius.xl,
     padding: Spacing.xl,
     flexDirection: 'row',
@@ -364,7 +376,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -376,7 +388,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
     paddingHorizontal: Spacing.xl,
     paddingVertical: Spacing.lg,
     borderRadius: Radius.pill,

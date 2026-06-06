@@ -3,9 +3,11 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Txt } from '@/components/Txt';
 import { TopAppBar } from '@/components/TopAppBar';
-import { Colors, FontFamily, Radius, Spacing } from '@/constants/theme';
+import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
+import { useTheme, useStyles } from '@/contexts/ThemeContext';
 
 function ProgressBar({ percent, color }: { percent: number; color: string }) {
+  const styles = useStyles(themeStyles);
   return (
     <View style={styles.track}>
       <View style={[styles.fill, { width: `${percent}%`, backgroundColor: color }]} />
@@ -14,10 +16,12 @@ function ProgressBar({ percent, color }: { percent: number; color: string }) {
 }
 
 function SectionHeader({ title, subtitle }: { title: string; subtitle: string }) {
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
   return (
     <View style={styles.sectionHeader}>
       <Txt variant="title">{title}</Txt>
-      <Txt variant="body" color={Colors.textMuted}>
+      <Txt variant="body" color={colors.textMuted}>
         {subtitle}
       </Txt>
     </View>
@@ -31,7 +35,9 @@ function SettingsItem({
   subtitle,
   badgeText,
   badgeColor,
+  badgeTextColor,
   showArrow,
+  onPress,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   iconColor: string;
@@ -39,10 +45,14 @@ function SettingsItem({
   subtitle: string;
   badgeText?: string;
   badgeColor?: string;
+  badgeTextColor?: string;
   showArrow?: boolean;
+  onPress?: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
   return (
-    <Pressable style={styles.settingsItem}>
+    <Pressable style={styles.settingsItem} onPress={onPress}>
       <View style={styles.itemIconWrap}>
         <Ionicons name={icon} size={20} color={iconColor} />
       </View>
@@ -51,24 +61,27 @@ function SettingsItem({
           <Txt variant="label">{title}</Txt>
           {badgeText && badgeColor && (
             <View style={[styles.badge, { backgroundColor: badgeColor }]}>
-              <Txt variant="caption" style={{ fontSize: 9, fontFamily: FontFamily.bold }}>
+              <Txt variant="caption" color={badgeTextColor || colors.onPrimary} style={{ fontSize: 9, fontFamily: FontFamily.bold }}>
                 {badgeText}
               </Txt>
             </View>
           )}
         </View>
-        <Txt variant="caption" color={Colors.textMuted}>
+        <Txt variant="caption" color={colors.textMuted}>
           {subtitle}
         </Txt>
       </View>
       {showArrow && (
-        <Ionicons name="chevron-forward" size={20} color={Colors.textMuted} />
+        <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
       )}
     </Pressable>
   );
 }
 
 export default function PerfilScreen() {
+  const { colors, mode, setMode } = useTheme();
+  const styles = useStyles(themeStyles);
+
   return (
     <View style={styles.screen}>
       <TopAppBar />
@@ -78,15 +91,15 @@ export default function PerfilScreen() {
         <View style={styles.profileCard}>
           <View style={styles.avatarBorder}>
             <View style={styles.avatar}>
-              <Ionicons name="person" size={48} color={Colors.onPrimary} />
+              <Ionicons name="person" size={48} color={colors.onPrimary} />
             </View>
           </View>
           <View style={styles.profileInfo}>
-            <Txt variant="eyebrow" color={Colors.primaryLogo}>
+            <Txt variant="eyebrow" color={colors.primaryLogo}>
               Conta de Estudante
             </Txt>
             <Txt variant="h2">Arthur Mendes</Txt>
-            <Txt variant="body" color={Colors.textMuted}>
+            <Txt variant="body" color={colors.textMuted}>
               Engenharia de Software • IFSEMG
             </Txt>
           </View>
@@ -97,24 +110,24 @@ export default function PerfilScreen() {
           <View style={styles.statsHeader}>
             <View style={styles.statsHeaderLeft}>
               <View style={styles.statsIconWrap}>
-                <Ionicons name="school" size={16} color={Colors.onPrimary} />
+                <Ionicons name="school" size={16} color={colors.onPrimary} />
               </View>
-              <Txt variant="caption" color={Colors.onPrimary} style={{ opacity: 0.9 }}>
+              <Txt variant="caption" color={colors.onPrimary} style={{ opacity: 0.9 }}>
                 Frequência Geral
               </Txt>
             </View>
             <View style={styles.activeBadge}>
-              <Txt variant="caption" color={Colors.onPrimary} style={{ fontFamily: FontFamily.bold }}>
+              <Txt variant="caption" color={colors.onPrimary} style={{ fontFamily: FontFamily.bold }}>
                 ATIVA
               </Txt>
             </View>
           </View>
           <Txt
-            color={Colors.onPrimary}
+            color={colors.onPrimary}
             style={{ fontFamily: FontFamily.displayExtra, fontSize: 48, lineHeight: 52 }}>
             92%
           </Txt>
-          <ProgressBar percent={92} color={Colors.onPrimary} />
+          <ProgressBar percent={92} color={colors.onPrimary} />
         </View>
 
         {/* Section: Experiência */}
@@ -126,18 +139,20 @@ export default function PerfilScreen() {
           <View style={styles.cardList}>
             <SettingsItem
               icon="moon-outline"
-              iconColor={Colors.primaryLogo}
+              iconColor={colors.primaryLogo}
               title="Tema Visual"
-              subtitle="Alternar entre temas"
+              subtitle={`Alternar tema (Atual: ${mode === 'dark' ? 'Escuro' : mode === 'light' ? 'Claro' : 'Sistema'})`}
+              onPress={() => setMode(mode === 'dark' ? 'light' : 'dark')}
             />
             <View style={styles.divider} />
             <SettingsItem
               icon="cloud-offline-outline"
-              iconColor={Colors.warningText}
+              iconColor={colors.warningText}
               title="Disponibilidade Offline"
               subtitle="Última sincronização: há 2 minutos"
               badgeText="SINCRONIZADO"
-              badgeColor={Colors.warning}
+              badgeColor={colors.warningContainer}
+              badgeTextColor={colors.warningText}
             />
           </View>
         </View>
@@ -151,7 +166,7 @@ export default function PerfilScreen() {
           <View style={styles.cardList}>
             <SettingsItem
               icon="calendar-clear-outline"
-              iconColor={Colors.danger}
+              iconColor={colors.danger}
               title="Finalizar Semestre"
               subtitle="Arquivar turmas atuais e resetar"
               showArrow
@@ -159,7 +174,7 @@ export default function PerfilScreen() {
             <View style={styles.divider} />
             <SettingsItem
               icon="list-outline"
-              iconColor={Colors.textSecondary}
+              iconColor={colors.textSecondary}
               title="Dados e Armazenamento"
               subtitle="Exportar ou limpar seu histórico"
               showArrow
@@ -170,25 +185,25 @@ export default function PerfilScreen() {
         {/* Footer */}
         <View style={styles.footer}>
           <View style={styles.ifLogo}>
-            <Txt variant="title" color={Colors.primaryLogo}>
+            <Txt variant="title" color={colors.primaryLogo}>
               IF
             </Txt>
           </View>
           <View style={{ alignItems: 'center', gap: Spacing.xs }}>
             <Txt variant="label">Curador Acadêmico • v2.4.0</Txt>
-            <Txt variant="caption" color={Colors.textMuted} style={{ textAlign: 'center', paddingHorizontal: Spacing.xl }}>
+            <Txt variant="caption" color={colors.textMuted} style={{ textAlign: 'center', paddingHorizontal: Spacing.xl }}>
               Projetado para elevar a experiência acadêmica. Seus dados são processados
               localmente com os mais altos padrões de privacidade e foco educacional.
             </Txt>
           </View>
           <View style={styles.footerActions}>
-            <Pressable style={[styles.footerBtn, { backgroundColor: Colors.primaryLogo }]}>
-              <Txt variant="navLabel" color={Colors.onPrimary}>
+            <Pressable style={[styles.footerBtn, { backgroundColor: colors.primaryLogo }]}>
+              <Txt variant="navLabel" color={colors.onPrimary}>
                 APOIAR DEV
               </Txt>
             </Pressable>
-            <Pressable style={[styles.footerBtn, { backgroundColor: Colors.surfaceMuted }]}>
-              <Txt variant="navLabel" color={Colors.text}>
+            <Pressable style={[styles.footerBtn, { backgroundColor: colors.surfaceMuted }]}>
+              <Txt variant="navLabel" color={colors.text}>
                 PRIVACIDADE
               </Txt>
             </Pressable>
@@ -200,24 +215,24 @@ export default function PerfilScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.background },
+const themeStyles = (colors: ThemeColors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: Spacing.xl, gap: Spacing.xl, paddingBottom: 100 },
   
   // Profile Card
   profileCard: {
-    backgroundColor: Colors.surfaceTint,
+    backgroundColor: colors.surfaceTint,
     borderRadius: Radius.xl,
     padding: Spacing.xl,
     alignItems: 'center',
     gap: Spacing.md,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   avatarBorder: {
     padding: 6,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
     shadowColor: '#000',
     shadowOpacity: 0.1,
     shadowRadius: 10,
@@ -239,7 +254,7 @@ const styles = StyleSheet.create({
   
   // Stats Card
   statsCard: {
-    backgroundColor: Colors.primaryLogo,
+    backgroundColor: colors.primaryLogo,
     borderRadius: Radius.xl,
     padding: Spacing.xl,
     gap: Spacing.lg,
@@ -287,7 +302,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   cardList: {
-    backgroundColor: Colors.surfaceVariant,
+    backgroundColor: colors.surfaceVariant,
     borderRadius: Radius.xl,
     overflow: 'hidden',
   },
@@ -301,7 +316,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: Radius.md,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -321,7 +336,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: Colors.border,
+    backgroundColor: colors.border,
     marginLeft: 68, // Aligned with text
   },
 
@@ -335,7 +350,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: Radius.pill,
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },

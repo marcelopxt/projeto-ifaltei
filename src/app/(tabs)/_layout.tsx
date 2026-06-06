@@ -3,7 +3,8 @@ import { Tabs } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Txt } from '@/components/Txt';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing, ThemeColors } from '@/constants/theme';
+import { useTheme, useStyles } from '@/contexts/ThemeContext';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -14,10 +15,13 @@ const TABS: { name: string; label: string; icon: IconName }[] = [
 ];
 
 export default function TabsLayout() {
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
+
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
-      tabBar={({ state, navigation }) => (
+      tabBar={({ state, navigation }: any) => (
         <View style={styles.bar}>
           {TABS.map((tab, index) => {
             const focused = state.index === index;
@@ -30,12 +34,12 @@ export default function TabsLayout() {
                   <Ionicons
                     name={focused ? tab.icon : (`${tab.icon}-outline` as IconName)}
                     size={20}
-                    color={focused ? Colors.primaryDark : Colors.textMuted}
+                    color={focused ? colors.primaryDark : colors.textMuted}
                   />
                 </View>
                 <Txt
                   variant="navLabel"
-                  color={focused ? Colors.primaryDark : Colors.textMuted}>
+                  color={focused ? colors.primaryDark : colors.textMuted}>
                   {tab.label}
                 </Txt>
               </Pressable>
@@ -50,12 +54,12 @@ export default function TabsLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const themeStyles = (colors: ThemeColors) => StyleSheet.create({
   bar: {
     flexDirection: 'row',
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
     paddingTop: Spacing.sm,
     paddingHorizontal: Spacing.sm,
     paddingBottom: Spacing.md,
@@ -71,6 +75,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
   },
   iconWrapActive: {
-    backgroundColor: Colors.primaryContainer,
+    backgroundColor: colors.primaryContainer,
   },
 });
+
