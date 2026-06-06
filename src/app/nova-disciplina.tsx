@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput, View, GestureResponderEvent, KeyboardTypeOptions } from 'react-native';
 
 import { Txt } from '@/components/Txt';
 import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
@@ -22,7 +23,7 @@ function Header() {
   );
 }
 
-function InputField({ label, placeholder, flex }: { label: string; placeholder: string; flex?: number }) {
+function InputField({ label, placeholder, flex, value, onChangeText, keyboardType }: { label: string; placeholder: string; flex?: number; value?: string; onChangeText?: (text: string) => void; keyboardType?: KeyboardTypeOptions }) {
   const { colors } = useTheme();
   const styles = useStyles(themeStyles);
   return (
@@ -35,6 +36,9 @@ function InputField({ label, placeholder, flex }: { label: string; placeholder: 
           style={styles.input}
           placeholder={placeholder}
           placeholderTextColor={colors.textMuted}
+          value={value}
+          onChangeText={onChangeText}
+          keyboardType={keyboardType}
         />
       </View>
     </View>
@@ -44,6 +48,21 @@ function InputField({ label, placeholder, flex }: { label: string; placeholder: 
 export default function NovaDisciplinaScreen() {
   const { colors } = useTheme();
   const styles = useStyles(themeStyles);
+
+  const [hours, setHours] = useState('80');
+  const [limit, setLimit] = useState(25);
+  const [trackWidth, setTrackWidth] = useState(1);
+
+  const maxAbsences = Math.round((Number(hours) || 0) * (limit / 100));
+
+  const handleTouch = (evt: GestureResponderEvent) => {
+    const x = evt.nativeEvent.locationX;
+    let newLimit = Math.round((x / trackWidth) * 100);
+    newLimit = Math.max(0, Math.min(100, newLimit));
+    // Snap to 5% intervals for better UX
+    newLimit = Math.round(newLimit / 5) * 5;
+    setLimit(newLimit);
+  };
 
   return (
     <View style={styles.screen}>
@@ -66,16 +85,16 @@ export default function NovaDisciplinaScreen() {
             </Txt>
           </View>
           <Txt variant="body" color={colors.onPrimary}>
-            Com 80h de carga horária e 25% de limite de faltas, você poderá faltar até
+            Com {hours || 0}h de carga horária e {limit}% de limite de faltas, você poderá faltar até
           </Txt>
           <Txt variant="h2" color={colors.onPrimary} style={{ marginVertical: Spacing.xs }}>
-            20 horas
+            {maxAbsences} horas
           </Txt>
           <Txt variant="caption" color={colors.onPrimary}>
             sem comprometer sua aprovação.
           </Txt>
           <View style={styles.miniTrack}>
-            <View style={styles.miniFill} />
+            <View style={[styles.miniFill, { width: `${limit}%` }]} />
           </View>
         </View>
 
@@ -84,7 +103,14 @@ export default function NovaDisciplinaScreen() {
           <InputField label="Área de Estudo" placeholder="Ex: Tecnologia, Humanas, Saúde" />
           
           <View style={{ flexDirection: 'row', gap: Spacing.md }}>
-            <InputField label="Carga Horária (h)" placeholder="80" flex={1} />
+            <InputField 
+              label="Carga Horária (h)" 
+              placeholder="80" 
+              flex={1} 
+              value={hours}
+              onChangeText={setHours}
+              keyboardType="numeric"
+            />
             <View style={{ flex: 1 }}>
               <Txt variant="label" color={colors.textSecondary} style={{ marginBottom: Spacing.xs }}>
                 Semestre
@@ -104,11 +130,17 @@ export default function NovaDisciplinaScreen() {
         <View style={styles.sliderCard}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md }}>
             <Txt variant="label" color={colors.textSecondary}>Limite de Faltas (%)</Txt>
-            <Txt variant="h2" color={colors.primaryLogo}>25%</Txt>
+            <Txt variant="h2" color={colors.primaryLogo}>{limit}%</Txt>
           </View>
           
-          <View style={styles.sliderTrack}>
-            <View style={styles.sliderThumb} />
+          <View 
+            style={styles.sliderTrack}
+            onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
+            onStartShouldSetResponder={() => true}
+            onResponderMove={handleTouch}
+            onResponderGrant={handleTouch}
+          >
+            <View style={[styles.sliderThumb, { left: `${limit}%` }]} pointerEvents="none" />
           </View>
 
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.sm }}>
