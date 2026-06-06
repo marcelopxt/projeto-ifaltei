@@ -30,7 +30,7 @@ export default function TabsLayout() {
                 key={tab.name}
                 style={styles.tab}
                 onPress={() => navigation.navigate(tab.name)}>
-                <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
+                <View style={styles.iconWrap}>
                   <Ionicons
                     name={focused ? tab.icon : (`${tab.icon}-outline` as IconName)}
                     size={20}
@@ -70,12 +70,9 @@ const themeStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: 4,
   },
   iconWrap: {
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.md,
     paddingVertical: 6,
     borderRadius: Radius.lg,
-  },
-  iconWrapActive: {
-    backgroundColor: colors.primaryContainer,
   },
 });
 
