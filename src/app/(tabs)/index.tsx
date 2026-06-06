@@ -1,74 +1,82 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Link } from 'expo-router';
+import { Link, useFocusEffect } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Txt } from '@/components/Txt';
 import { TopAppBar } from '@/components/TopAppBar';
 import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
 import { useTheme, useStyles } from '@/contexts/ThemeContext';
+import { useState, useCallback, useMemo } from 'react';
+import { useBancoDeDados, Disciplina } from '@/database/useBancoDeDados';
 
-type CriticalSubject = {
-  name: string;
-  teacher: string;
-  absences: number;
-  limit: number;
-  usage: number;
-  level: 'critical' | 'warning';
+type ProcessedSubject = Disciplina & {
+  total_faltas: number;
+  limitHours: number;
+  usagePercent: number;
+  level: 'critical' | 'warning' | 'safe';
 };
-
-const CRITICAL_SUBJECTS: CriticalSubject[] = [
-  {
-    name: 'Cálculo Avançado IV',
-    teacher: 'Prof. Ricardo Mendes • Seg/Qua',
-    absences: 9,
-    limit: 10,
-    usage: 90,
-    level: 'critical',
-  },
-  {
-    name: 'Estruturas de Dados',
-    teacher: 'Prof. Helena Silva • Ter/Qui',
-    absences: 6,
-    limit: 8,
-    usage: 75,
-    level: 'warning',
-  },
-];
 
 function ProgressBar({ percent, color }: { percent: number; color: string }) {
   const styles = useStyles(themeStyles);
   return (
     <View style={styles.track}>
-      <View style={[styles.fill, { width: `${percent}%`, backgroundColor: color }]} />
+      <View style={[styles.fill, { width: `${Math.min(100, percent)}%`, backgroundColor: color }]} />
     </View>
   );
 }
 
-function RiskCard() {
+function RiskCard({ criticalCount, isHighRisk }: { criticalCount: number, isHighRisk: boolean }) {
   const { colors } = useTheme();
   const styles = useStyles(themeStyles);
+  
+  if (criticalCount === 0) {
+    return (
+      <View style={[styles.riskCard, { backgroundColor: colors.successContainer }]}>
+        <View style={styles.rowGap8}>
+          <Ionicons name="checkmark-circle" size={18} color={colors.onSuccessContainer} />
+          <Txt variant="eyebrow" color={colors.onSuccessContainer}>
+            Status Acadêmico
+          </Txt>
+        </View>
+        <Txt
+          color={colors.onSuccessContainer}
+          style={{ fontFamily: FontFamily.displayExtra, fontSize: 36, lineHeight: 42 }}>
+          Seguro
+        </Txt>
+        <Txt variant="body" color={colors.onSuccessContainer} style={{ opacity: 0.8 }}>
+          Nenhuma disciplina em risco no momento. Continue o bom trabalho!
+        </Txt>
+        <ProgressBar percent={100} color={colors.success} />
+      </View>
+    );
+  }
+
+  const mainColor = isHighRisk ? colors.danger : colors.warningText;
+  const bgMain = isHighRisk ? colors.dangerContainer : colors.warningContainer;
+  const textMain = isHighRisk ? colors.onDangerContainer : colors.warningText;
+
   return (
-    <View style={styles.riskCard}>
+    <View style={[styles.riskCard, { backgroundColor: bgMain }]}>
       <View style={styles.rowGap8}>
-        <Ionicons name="warning" size={18} color={colors.warningText} />
-        <Txt variant="eyebrow" color={colors.warningText}>
+        <Ionicons name="warning" size={18} color={textMain} />
+        <Txt variant="eyebrow" color={textMain}>
           Nível de risco
         </Txt>
       </View>
       <Txt
-        color={colors.warningText}
+        color={textMain}
         style={{ fontFamily: FontFamily.displayExtra, fontSize: 36, lineHeight: 42 }}>
-        Moderado
+        {isHighRisk ? 'Alto' : 'Moderado'}
       </Txt>
-      <Txt variant="body" color={colors.textSecondary}>
-        Você está próximo do limite em 2 disciplinas. Tenha cautela nas próximas 3 semanas.
+      <Txt variant="body" color={textMain} style={{ opacity: 0.8 }}>
+        Você está próximo do limite (ou já ultrapassou) em {criticalCount} {criticalCount === 1 ? 'disciplina' : 'disciplinas'}.
       </Txt>
-      <ProgressBar percent={67} color={colors.warningText} />
+      <ProgressBar percent={isHighRisk ? 90 : 75} color={mainColor} />
     </View>
   );
 }
 
-function HeroStatsCard() {
+function HeroStatsCard({ presence, totalAbsences, availableAbsences }: { presence: number, totalAbsences: number, availableAbsences: number }) {
   const { colors } = useTheme();
   const styles = useStyles(themeStyles);
   return (
@@ -82,7 +90,7 @@ function HeroStatsCard() {
           <Txt
             color={colors.onPrimary}
             style={{ fontFamily: FontFamily.displayExtra, fontSize: 48, lineHeight: 52 }}>
-            88.4%
+            {presence.toFixed(1)}%
           </Txt>
         </View>
         <View style={styles.heroIcon}>
@@ -96,7 +104,7 @@ function HeroStatsCard() {
             Total de Faltas
           </Txt>
           <Txt variant="title" color={colors.onPrimary}>
-            12 Aulas
+            {totalAbsences} {totalAbsences === 1 ? 'Aula' : 'Aulas'}
           </Txt>
         </View>
         <View style={styles.heroVLine} />
@@ -105,7 +113,7 @@ function HeroStatsCard() {
             Limite Seguro
           </Txt>
           <Txt variant="title" color={colors.onPrimary}>
-            18 Disponíveis
+            {availableAbsences} {availableAbsences === 1 ? 'Disponível' : 'Disponíveis'}
           </Txt>
         </View>
       </View>
@@ -113,7 +121,7 @@ function HeroStatsCard() {
   );
 }
 
-function SubjectCard({ subject }: { subject: CriticalSubject }) {
+function SubjectCard({ subject }: { subject: ProcessedSubject }) {
   const { colors } = useTheme();
   const styles = useStyles(themeStyles);
   const critical = subject.level === 'critical';
@@ -123,39 +131,41 @@ function SubjectCard({ subject }: { subject: CriticalSubject }) {
   const tag = critical ? 'Risco Crítico' : 'Atenção';
 
   return (
-    <View style={styles.subjectCard}>
-      <View style={styles.subjectHeader}>
-        <View style={[styles.subjectBadge, { backgroundColor: accent }]}>
-          <Ionicons
-            name={critical ? 'alert' : 'time'}
-            size={28}
-            color={colors.onPrimary}
-          />
+    <Link href={`/disciplina/${subject.id}` as any} asChild>
+      <Pressable style={styles.subjectCard}>
+        <View style={styles.subjectHeader}>
+          <View style={[styles.subjectBadge, { backgroundColor: accent }]}>
+            <Ionicons
+              name={critical ? 'alert' : 'time'}
+              size={28}
+              color={colors.onPrimary}
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Txt variant="title">{subject.nome}</Txt>
+            <Txt variant="body" color={colors.textMuted}>
+              {subject.area_estudo || 'Geral'}
+            </Txt>
+          </View>
         </View>
-        <View style={{ flex: 1 }}>
-          <Txt variant="title">{subject.name}</Txt>
-          <Txt variant="body" color={colors.textMuted}>
-            {subject.teacher}
+
+        <View style={styles.subjectMeta}>
+          <Txt variant="label" color={colors.textSecondary}>
+            {subject.total_faltas} / {subject.limitHours} FALTAS
+          </Txt>
+          <Txt variant="label" color={accent}>
+            {subject.usagePercent.toFixed(0)}% USO
           </Txt>
         </View>
-      </View>
+        <ProgressBar percent={subject.usagePercent} color={accent} />
 
-      <View style={styles.subjectMeta}>
-        <Txt variant="label" color={colors.textSecondary}>
-          {subject.absences} / {subject.limit} FALTAS
-        </Txt>
-        <Txt variant="label" color={accent}>
-          {subject.usage}% USO
-        </Txt>
-      </View>
-      <ProgressBar percent={subject.usage} color={accent} />
-
-      <View style={[styles.tag, { backgroundColor: chipBg }]}>
-        <Txt variant="caption" color={chipText}>
-          {tag}
-        </Txt>
-      </View>
-    </View>
+        <View style={[styles.tag, { backgroundColor: chipBg }]}>
+          <Txt variant="caption" color={chipText}>
+            {tag}
+          </Txt>
+        </View>
+      </Pressable>
+    </Link>
   );
 }
 
@@ -165,16 +175,13 @@ function NextClassCard() {
   return (
     <View style={styles.nextClass}>
       <View style={{ flex: 1, gap: Spacing.xs }}>
-        <Txt variant="title">Próxima Aula</Txt>
+        <Txt variant="title">Organize sua rotina</Txt>
         <Txt variant="body" color={colors.textSecondary}>
-          Redes de Computadores
-        </Txt>
-        <Txt variant="label" color={colors.primary}>
-          Começa em 45 min • Sala 402
+          Mantenha sua grade curricular sempre atualizada para evitar surpresas no fim do semestre.
         </Txt>
       </View>
       <View style={styles.nextClassIcon}>
-        <Ionicons name="time-outline" size={22} color={colors.primary} />
+        <Ionicons name="calendar-outline" size={22} color={colors.primary} />
       </View>
     </View>
   );
@@ -183,6 +190,61 @@ function NextClassCard() {
 export default function DashboardScreen() {
   const { colors } = useTheme();
   const styles = useStyles(themeStyles);
+  const db = useBancoDeDados();
+
+  const [subjects, setSubjects] = useState<(Disciplina & { total_faltas: number })[]>([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
+      const fetchSubjects = async () => {
+        try {
+          const data = await db.listarDisciplinasComFaltas();
+          if (isActive) {
+            setSubjects(data);
+          }
+        } catch (error) {
+          console.error(error);
+        }
+      };
+      fetchSubjects();
+      return () => {
+        isActive = false;
+      };
+    }, [])
+  );
+
+  const stats = useMemo(() => {
+    let totalCarga = 0;
+    let totalFaltas = 0;
+    let totalLimite = 0;
+    const processed: ProcessedSubject[] = [];
+
+    subjects.forEach(sub => {
+      totalCarga += sub.carga_horaria;
+      totalFaltas += sub.total_faltas;
+      
+      const limitHours = Math.round((sub.carga_horaria * sub.limite_faltas_percentual) / 100);
+      totalLimite += limitHours;
+
+      const usagePercent = limitHours > 0 ? (sub.total_faltas / limitHours) * 100 : 0;
+      let level: 'critical' | 'warning' | 'safe' = 'safe';
+      if (usagePercent >= 100) level = 'critical';
+      else if (usagePercent >= 75) level = 'warning';
+
+      processed.push({ ...sub, limitHours, usagePercent, level });
+    });
+
+    const presence = totalCarga > 0 ? Math.max(0, ((totalCarga - totalFaltas) / totalCarga) * 100) : 100;
+    const availableAbsences = Math.max(0, totalLimite - totalFaltas);
+
+    const criticalList = processed.filter(s => s.level !== 'safe').sort((a, b) => b.usagePercent - a.usagePercent);
+    const criticalCount = criticalList.length;
+    const isHighRisk = criticalList.some(s => s.level === 'critical');
+
+    return { presence, totalFaltas, availableAbsences, criticalList, criticalCount, isHighRisk };
+  }, [subjects]);
+
   return (
     <View style={styles.screen}>
       <TopAppBar />
@@ -196,38 +258,40 @@ export default function DashboardScreen() {
           <Txt
             color={colors.text}
             style={{ fontFamily: FontFamily.displayExtra, fontSize: 40, lineHeight: 44 }}>
-            Semestre Atual: 2024.1
+            Início
           </Txt>
           <Txt variant="bodyLarge" color={colors.textSecondary}>
             Gerencie sua frequência com precisão cirúrgica.
           </Txt>
         </View>
 
-        <RiskCard />
-        <HeroStatsCard />
+        <RiskCard criticalCount={stats.criticalCount} isHighRisk={stats.isHighRisk} />
+        <HeroStatsCard presence={stats.presence} totalAbsences={stats.totalFaltas} availableAbsences={stats.availableAbsences} />
 
         <View style={styles.sectionHeader}>
           <View style={{ flex: 1 }}>
             <Txt variant="h1">Disciplinas Críticas</Txt>
             <Txt variant="bodyLarge" color={colors.textSecondary}>
-              Itens que exigem atenção imediata
+              {stats.criticalCount > 0 ? 'Itens que exigem atenção imediata' : 'Nenhuma disciplina em risco.'}
             </Txt>
           </View>
           <Link href="/disciplinas" asChild>
             <Pressable style={styles.linkBtn}>
               <Txt variant="label" color={colors.primary}>
-                Ver Grade
+                Ver Todas
               </Txt>
               <Ionicons name="arrow-forward" size={16} color={colors.primary} />
             </Pressable>
           </Link>
         </View>
 
-        <View style={{ gap: Spacing.lg }}>
-          {CRITICAL_SUBJECTS.map((s) => (
-            <SubjectCard key={s.name} subject={s} />
-          ))}
-        </View>
+        {stats.criticalList.length > 0 && (
+          <View style={{ gap: Spacing.lg }}>
+            {stats.criticalList.map((s) => (
+              <SubjectCard key={s.id} subject={s} />
+            ))}
+          </View>
+        )}
 
         <NextClassCard />
       </ScrollView>

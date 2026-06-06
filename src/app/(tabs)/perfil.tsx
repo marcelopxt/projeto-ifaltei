@@ -1,11 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View, Alert } from 'react-native';
 import { useState } from 'react';
+import * as FileSystem from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 
 import { Txt } from '@/components/Txt';
 import { TopAppBar } from '@/components/TopAppBar';
 import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
 import { useTheme, useStyles } from '@/contexts/ThemeContext';
+import { useBancoDeDados } from '@/database/useBancoDeDados';
 
 function ProgressBar({ percent, color }: { percent: number; color: string }) {
   const styles = useStyles(themeStyles);
@@ -117,6 +120,7 @@ function ThemeOption({
 export default function PerfilScreen() {
   const { colors, mode, setMode } = useTheme();
   const styles = useStyles(themeStyles);
+  const db = useBancoDeDados();
   
   const [themeModalVisible, setThemeModalVisible] = useState(false);
   const [tempMode, setTempMode] = useState(mode);
@@ -129,6 +133,51 @@ export default function PerfilScreen() {
   const handleConfirmTheme = () => {
     setMode(tempMode);
     setThemeModalVisible(false);
+  };
+
+  const handleClearDatabase = () => {
+    Alert.alert(
+      "Finalizar Semestre",
+      "Tem certeza que deseja apagar todas as disciplinas e faltas? Esta ação não pode ser desfeita.",
+      [
+        { text: "Cancelar", style: "cancel" },
+        { 
+          text: "Apagar Tudo", 
+          style: "destructive", 
+          onPress: async () => {
+            try {
+              await db.limparBancoDeDados();
+              Alert.alert("Sucesso", "O banco de dados foi limpo e zerado para um novo semestre.");
+            } catch (e) {
+              Alert.alert("Erro", "Não foi possível limpar o banco.");
+            }
+          } 
+        }
+      ]
+    );
+  };
+
+  const handleExportData = async () => {
+    try {
+      const data = await db.exportarDadosParaJSON();
+      const jsonStr = JSON.stringify(data, null, 2);
+      const fileUri = FileSystem.documentDirectory + 'ifaltei_backup.json';
+      await FileSystem.writeAsStringAsync(fileUri, jsonStr, { encoding: FileSystem.EncodingType.UTF8 });
+      
+      const canShare = await Sharing.isAvailableAsync();
+      if (canShare) {
+        await Sharing.shareAsync(fileUri, {
+          mimeType: 'application/json',
+          dialogTitle: 'Exportar Backup do IFaltei',
+          UTI: 'public.json'
+        });
+      } else {
+        Alert.alert("Erro", "O compartilhamento não está disponível neste dispositivo.");
+      }
+    } catch (e) {
+      console.error(e);
+      Alert.alert("Erro", "Não foi possível gerar o arquivo de exportação.");
+    }
   };
 
   return (
@@ -219,14 +268,16 @@ export default function PerfilScreen() {
               title="Finalizar Semestre"
               subtitle="Arquivar turmas atuais e resetar"
               showArrow
+              onPress={handleClearDatabase}
             />
             <View style={styles.divider} />
             <SettingsItem
-              icon="list-outline"
+              icon="share-outline"
               iconColor={colors.textSecondary}
-              title="Dados e Armazenamento"
-              subtitle="Exportar ou limpar seu histórico"
+              title="Exportar Dados (Backup)"
+              subtitle="Salvar ou compartilhar seu histórico"
               showArrow
+              onPress={handleExportData}
             />
           </View>
         </View>

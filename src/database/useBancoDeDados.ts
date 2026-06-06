@@ -88,14 +88,13 @@ export function useBancoDeDados() {
     }
   }
 
-  async function obterFaltasDaDisciplina(disciplina_id: number) {
+  async function obterFaltasDaDisciplina(disciplinaId: number): Promise<Falta[]> {
     try {
       return await db.getAllAsync<Falta>(
-        'SELECT * FROM faltas WHERE disciplina_id = ? ORDER BY data_falta DESC', 
-        [disciplina_id]
+        'SELECT * FROM faltas WHERE disciplina_id = ? ORDER BY data_falta DESC',
+        [disciplinaId]
       );
     } catch (error) {
-      console.error(error);
       throw error;
     }
   }
@@ -139,6 +138,24 @@ export function useBancoDeDados() {
     }
   }
 
+  async function limparBancoDeDados() {
+    try {
+      await db.execAsync('DELETE FROM faltas; DELETE FROM disciplinas;');
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async function exportarDadosParaJSON() {
+    try {
+      const disciplinas = await db.getAllAsync<Disciplina>('SELECT * FROM disciplinas');
+      const faltas = await db.getAllAsync<Falta>('SELECT * FROM faltas');
+      return { disciplinas, faltas };
+    } catch (error) {
+      throw error;
+    }
+  }
+
   return {
     adicionarDisciplina,
     listarDisciplinas,
@@ -146,6 +163,8 @@ export function useBancoDeDados() {
     editarDisciplina,
     excluirDisciplina,
     registrarFalta,
-    obterFaltasDaDisciplina
+    obterFaltasDaDisciplina,
+    limparBancoDeDados,
+    exportarDadosParaJSON
   };
 }
