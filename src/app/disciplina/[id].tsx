@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link, useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, Alert } from 'react-native';
 
 import { Txt } from '@/components/Txt';
 import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
@@ -39,6 +39,7 @@ export default function SubjectDetailsScreen() {
 
   const [subject, setSubject] = useState<(Disciplina & { total_faltas: number }) | null>(null);
   const [history, setHistory] = useState<Falta[]>([]);
+  const [filterMode, setFilterMode] = useState<'Todas' | 'Justificadas' | 'Não Justificadas'>('Todas');
 
   useFocusEffect(
     useCallback(() => {
@@ -80,6 +81,20 @@ export default function SubjectDetailsScreen() {
   
   const isDanger = currentAbsences >= safeLimitAulas;
   const isWarning = percentUsed >= 75 && !isDanger;
+
+  const handleFilter = () => {
+    Alert.alert('Filtrar Histórico', 'Qual tipo de falta deseja visualizar?', [
+      { text: 'Todas as Faltas', onPress: () => setFilterMode('Todas') },
+      { text: 'Apenas Justificadas', onPress: () => setFilterMode('Justificadas') },
+      { text: 'Não Justificadas', onPress: () => setFilterMode('Não Justificadas') }
+    ], { cancelable: true });
+  };
+
+  const filteredHistory = history.filter(item => {
+    if (filterMode === 'Justificadas') return item.status === 'Justificada';
+    if (filterMode === 'Não Justificadas') return item.status !== 'Justificada';
+    return true;
+  });
 
   return (
     <View style={styles.screen}>
@@ -154,18 +169,23 @@ export default function SubjectDetailsScreen() {
                 Lista detalhada de faltas registradas.
               </Txt>
             </View>
-            <Pressable style={styles.filterBtn}>
-              <Ionicons name="filter" size={16} color={colors.textSecondary} />
-            </Pressable>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+              {filterMode !== 'Todas' && (
+                <Txt variant="caption" color={colors.primaryLogo}>{filterMode}</Txt>
+              )}
+              <Pressable style={styles.filterBtn} onPress={handleFilter}>
+                <Ionicons name={filterMode === 'Todas' ? 'filter-outline' : 'filter'} size={16} color={filterMode === 'Todas' ? colors.textSecondary : colors.primaryLogo} />
+              </Pressable>
+            </View>
           </View>
 
           <View style={styles.historyList}>
-            {history.length === 0 ? (
+            {filteredHistory.length === 0 ? (
               <Txt variant="body" color={colors.textMuted} style={{ textAlign: 'center', paddingVertical: Spacing.xl }}>
-                Nenhuma falta registrada ainda.
+                Nenhuma falta encontrada.
               </Txt>
             ) : (
-              history.map((item) => {
+              filteredHistory.map((item) => {
                 const dateParts = formatDateStr(item.data_falta);
                 return (
                   <Link key={item.id} href={`/falta/${item.id}` as any} asChild>
