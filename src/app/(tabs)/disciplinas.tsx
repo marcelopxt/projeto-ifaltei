@@ -42,7 +42,7 @@ function SubjectCard({ subject }: { subject: SubjectData }) {
   const status = getSubjectStatus(subject.absences, subject.limit, colors);
 
   return (
-    <Link href={`/disciplina/${subject.id}`} asChild>
+    <Link href={`/disciplina/${subject.id}` as any} asChild>
       <Pressable style={styles.subjectCard}>
         <View style={styles.cardHeader}>
           <View style={[styles.iconBox, { backgroundColor: status.bg }]}>
@@ -144,9 +144,11 @@ export default function DisciplinasScreen() {
 
       </ScrollView>
 
-      <Pressable style={styles.fab}>
-        <Ionicons name="add" size={32} color={colors.onPrimary} />
-      </Pressable>
+      <Link href="/nova-disciplina" asChild>
+        <Pressable style={styles.fab}>
+          <Ionicons name="add" size={32} color={colors.onPrimary} />
+        </Pressable>
+      </Link>
     </View>
   );
 }

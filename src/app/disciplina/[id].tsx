@@ -121,7 +121,7 @@ export default function SubjectDetailsScreen() {
               const badgeIcon = isPending ? 'alert-circle-outline' : 'checkmark-circle-outline';
 
               return (
-                <Link key={item.id} href={`/falta/${item.id}`} asChild>
+                <Link key={item.id} href={`/falta/${item.id}` as any} asChild>
                   <Pressable style={styles.historyItem}>
                     <View style={styles.dateCol}>
                       <Txt variant="eyebrow" style={{ fontSize: 10 }}>{item.month}</Txt>
@@ -150,10 +150,12 @@ export default function SubjectDetailsScreen() {
 
       {/* Main FAB */}
       <View style={styles.fabContainer}>
-        <Pressable style={styles.mainFab}>
-          <Ionicons name="add" size={20} color={colors.onPrimary} />
-          <Txt variant="label" color={colors.onPrimary}>Registrar Falta</Txt>
-        </Pressable>
+        <Link href={`/nova-falta?subjectId=${id}`} asChild>
+          <Pressable style={styles.mainFab}>
+            <Ionicons name="add" size={20} color={colors.onPrimary} />
+            <Txt variant="label" color={colors.onPrimary}>Registrar Falta</Txt>
+          </Pressable>
+        </Link>
       </View>
     </View>
   );
