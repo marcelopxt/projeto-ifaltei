@@ -13,6 +13,9 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
+import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
+import * as NavigationBar from 'expo-navigation-bar';
 
 import { Colors } from '@/constants/theme';
 
@@ -30,6 +33,10 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (fontsLoaded) {
+      if (Platform.OS === 'android') {
+        NavigationBar.setBackgroundColorAsync('#ffffff');
+        NavigationBar.setButtonStyleAsync('dark');
+      }
       SplashScreen.hideAsync();
     }
   }, [fontsLoaded]);
@@ -39,15 +46,17 @@ export default function RootLayout() {
   }
 
   return (
-    <>
-      <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: Colors.background },
-        }}>
-        <Stack.Screen name="(tabs)" />
-      </Stack>
-    </>
+    <SafeAreaProvider>
+      <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }} edges={['bottom', 'top']}>
+        <StatusBar style="dark" />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: Colors.background },
+          }}>
+          <Stack.Screen name="(tabs)" />
+        </Stack>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }

@@ -12,6 +12,10 @@
     },
     "android": {
       "package": "com.ifaltei.app",
+      "navigationBar": {
+        "barStyle": "dark-content",
+        "backgroundColor": "#FFFFFF"
+      },
       "adaptiveIcon": {
         "backgroundColor": "#dcfce7",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
