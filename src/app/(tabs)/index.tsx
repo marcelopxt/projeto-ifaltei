@@ -232,12 +232,14 @@ export default function DashboardScreen() {
         <NextClassCard />
       </ScrollView>
 
-      <Pressable style={styles.fab}>
-        <Ionicons name="add" size={22} color={colors.onPrimary} />
-        <Txt variant="label" color={colors.onPrimary} style={{ fontSize: 16 }}>
-          Lançar Falta
-        </Txt>
-      </Pressable>
+      <Link href="/nova-falta" asChild>
+        <Pressable style={styles.fab}>
+          <Ionicons name="add" size={22} color={colors.onPrimary} />
+          <Txt variant="label" color={colors.onPrimary} style={{ fontSize: 16 }}>
+            Lançar Falta
+          </Txt>
+        </Pressable>
+      </Link>
     </View>
   );
 }
