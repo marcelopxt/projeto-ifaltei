@@ -5,7 +5,6 @@ export type Disciplina = {
   nome: string;
   total_aulas: number;
   limite_faltas_percentual: number;
-  semestre: string | null;
   criado_em: string;
 };
 
@@ -36,8 +35,8 @@ export function useBancoDeDados() {
     limite_faltas_percentual: number
   ) {
     const statement = await db.prepareAsync(
-      `INSERT INTO disciplinas (nome, area_estudo, total_aulas, limite_faltas_percentual, semestre) 
-       VALUES ($nome, null, $total_aulas, $limite_faltas_percentual, null)`
+      `INSERT INTO disciplinas (nome, total_aulas, limite_faltas_percentual) 
+       VALUES ($nome, $total_aulas, $limite_faltas_percentual)`
     );
     try {
       const result = await statement.executeAsync({
@@ -156,8 +155,7 @@ export function useBancoDeDados() {
   ) {
     const statement = await db.prepareAsync(
       `UPDATE disciplinas 
-       SET nome = $nome, area_estudo = null, total_aulas = $total_aulas, 
-           limite_faltas_percentual = $limite_faltas_percentual, semestre = null
+       SET nome = $nome, total_aulas = $total_aulas, limite_faltas_percentual = $limite_faltas_percentual
        WHERE id = $id`
     );
     try {

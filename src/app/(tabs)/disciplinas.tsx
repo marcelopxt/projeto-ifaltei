@@ -45,9 +45,6 @@ function SubjectCard({ subject }: { subject: Disciplina & { total_faltas: number
 
         <View style={{ gap: 2 }}>
           <Txt variant="title">{subject.nome}</Txt>
-          <Txt variant="caption" color={colors.textSecondary}>
-            {subject.area_estudo || 'Geral'}
-          </Txt>
         </View>
 
         <View style={styles.progressSection}>
@@ -108,8 +105,7 @@ export default function DisciplinasScreen() {
     
     return subjects.filter((sub) => {
       const lowerName = removeAccents(sub.nome.toLowerCase());
-      const lowerSubtitle = sub.area_estudo ? removeAccents(sub.area_estudo.toLowerCase()) : '';
-      return lowerName.includes(lowerQuery) || lowerSubtitle.includes(lowerQuery);
+      return lowerName.includes(lowerQuery);
     });
   }, [searchQuery, subjects]);
 

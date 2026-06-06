@@ -25,10 +25,8 @@ export async function iniciarBancoDeDados(db: SQLiteDatabase) {
       CREATE TABLE IF NOT EXISTS disciplinas (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         nome TEXT NOT NULL,
-        area_estudo TEXT,
         total_aulas INTEGER NOT NULL,
         limite_faltas_percentual INTEGER NOT NULL,
-        semestre TEXT,
         criado_em DATETIME DEFAULT CURRENT_TIMESTAMP
       );
     `);
