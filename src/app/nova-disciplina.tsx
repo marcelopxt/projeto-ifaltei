@@ -6,6 +6,7 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View, GestureResponderEve
 import { Txt } from '@/components/Txt';
 import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
 import { useTheme, useStyles } from '@/contexts/ThemeContext';
+import { useBancoDeDados } from '@/database/useBancoDeDados';
 
 function Header() {
   const router = useRouter();
@@ -48,7 +49,12 @@ function InputField({ label, placeholder, flex, value, onChangeText, keyboardTyp
 export default function NovaDisciplinaScreen() {
   const { colors } = useTheme();
   const styles = useStyles(themeStyles);
+  const router = useRouter();
+  const db = useBancoDeDados();
 
+  const [nome, setNome] = useState('');
+  const [area, setArea] = useState('');
+  const [semestre, setSemestre] = useState('');
   const [hours, setHours] = useState('80');
   const [limit, setLimit] = useState(25);
   const [trackWidth, setTrackWidth] = useState(1);
@@ -59,9 +65,18 @@ export default function NovaDisciplinaScreen() {
     const x = evt.nativeEvent.locationX;
     let newLimit = Math.round((x / trackWidth) * 100);
     newLimit = Math.max(0, Math.min(100, newLimit));
-    // Snap to 5% intervals for better UX
     newLimit = Math.round(newLimit / 5) * 5;
     setLimit(newLimit);
+  };
+
+  const handleSave = async () => {
+    if (!nome.trim() || !hours) return;
+    try {
+      await db.adicionarDisciplina(nome, area, Number(hours) || 0, limit, semestre);
+      router.back();
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (
@@ -99,8 +114,18 @@ export default function NovaDisciplinaScreen() {
         </View>
 
         <View style={styles.form}>
-          <InputField label="Nome da Disciplina" placeholder="Ex: Programação I" />
-          <InputField label="Área de Estudo" placeholder="Ex: Tecnologia, Humanas, Saúde" />
+          <InputField 
+            label="Nome da Disciplina" 
+            placeholder="Ex: Programação I" 
+            value={nome}
+            onChangeText={setNome}
+          />
+          <InputField 
+            label="Área de Estudo" 
+            placeholder="Ex: Tecnologia, Humanas, Saúde" 
+            value={area}
+            onChangeText={setArea}
+          />
           
           <View style={{ flexDirection: 'row', gap: Spacing.md }}>
             <InputField 
@@ -120,6 +145,8 @@ export default function NovaDisciplinaScreen() {
                   style={[styles.input, { flex: 1 }]}
                   placeholder="2024.1"
                   placeholderTextColor={colors.textMuted}
+                  value={semestre}
+                  onChangeText={setSemestre}
                 />
                 <Ionicons name="chevron-down" size={20} color={colors.textMuted} />
               </View>
@@ -155,10 +182,10 @@ export default function NovaDisciplinaScreen() {
         </View>
 
         <View style={styles.actions}>
-          <Pressable style={styles.btnPrimary}>
+          <Pressable style={styles.btnPrimary} onPress={handleSave}>
             <Txt variant="label" color={colors.onPrimary}>Salvar Disciplina</Txt>
           </Pressable>
-          <Pressable style={styles.btnSecondary}>
+          <Pressable style={styles.btnSecondary} onPress={() => router.back()}>
             <Txt variant="label" color={colors.textSecondary}>Cancelar</Txt>
           </Pressable>
         </View>

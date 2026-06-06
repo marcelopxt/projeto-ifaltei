@@ -1,28 +1,13 @@
-import React from 'react';
+import React, { useState, useCallback } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { Link } from 'expo-router';
+import { Link, useFocusEffect } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { Txt } from '@/components/Txt';
 import { TopAppBar } from '@/components/TopAppBar';
 import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
 import { useTheme, useStyles } from '@/contexts/ThemeContext';
-
-type SubjectData = {
-  id: string;
-  name: string;
-  subtitle: string;
-  absences: number;
-  limit: number;
-  icon: keyof typeof Ionicons.glyphMap;
-};
-
-const SUBJECTS: SubjectData[] = [
-  { id: '1', name: 'Matemática', subtitle: 'Cálculo Aplicado II', absences: 10, limit: 12, icon: 'calculator-outline' },
-  { id: '2', name: 'Física', subtitle: 'Mecânica Clássica', absences: 4, limit: 12, icon: 'flash-outline' },
-  { id: '3', name: 'Algoritmos', subtitle: 'Estruturas de Dados III', absences: 0, limit: 16, icon: 'code-slash-outline' },
-  { id: '4', name: 'Inglês', subtitle: 'Escrita Técnica', absences: 2, limit: 20, icon: 'globe-outline' },
-];
+import { useBancoDeDados, Disciplina } from '@/database/useBancoDeDados';
 
 function getSubjectStatus(absences: number, limit: number, colors: ThemeColors) {
   const percent = limit > 0 ? absences / limit : 0;
@@ -35,19 +20,21 @@ function getSubjectStatus(absences: number, limit: number, colors: ThemeColors) 
   return { level: 'SAUDÁVEL', color: colors.success, bg: colors.successContainer, text: colors.onSuccessContainer };
 }
 
-function SubjectCard({ subject }: { subject: SubjectData }) {
+function SubjectCard({ subject }: { subject: Disciplina & { total_faltas: number } }) {
   const { colors } = useTheme();
   const styles = useStyles(themeStyles);
   
-  const percent = subject.limit > 0 ? Math.round((subject.absences / subject.limit) * 100) : 0;
-  const status = getSubjectStatus(subject.absences, subject.limit, colors);
+  const limit = Math.round((subject.carga_horaria || 0) * ((subject.limite_faltas_percentual || 0) / 100));
+  const absences = subject.total_faltas;
+  const percent = limit > 0 ? Math.round((absences / limit) * 100) : 0;
+  const status = getSubjectStatus(absences, limit, colors);
 
   return (
     <Link href={`/disciplina/${subject.id}` as any} asChild>
       <Pressable style={styles.subjectCard}>
         <View style={styles.cardHeader}>
           <View style={[styles.iconBox, { backgroundColor: status.bg }]}>
-            <Ionicons name={subject.icon} size={20} color={status.color} />
+            <Ionicons name="library-outline" size={20} color={status.color} />
           </View>
           <View style={[styles.badge, { backgroundColor: status.level === 'CRÍTICO' ? colors.danger : status.bg }]}>
             <Txt variant="caption" color={status.level === 'CRÍTICO' ? colors.onPrimary : status.text} style={{ fontSize: 9, fontFamily: FontFamily.bold }}>
@@ -57,9 +44,9 @@ function SubjectCard({ subject }: { subject: SubjectData }) {
         </View>
 
         <View style={{ gap: 2 }}>
-          <Txt variant="title">{subject.name}</Txt>
+          <Txt variant="title">{subject.nome}</Txt>
           <Txt variant="caption" color={colors.textSecondary}>
-            {subject.subtitle}
+            {subject.area_estudo || 'Geral'}
           </Txt>
         </View>
 
@@ -67,9 +54,9 @@ function SubjectCard({ subject }: { subject: SubjectData }) {
           <View style={styles.progressLabels}>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
               <Txt style={{ fontFamily: FontFamily.displayExtra, fontSize: 32, lineHeight: 36, color: status.color }}>
-                {subject.absences}
+                {absences}
               </Txt>
-              <Txt variant="body" color={colors.textMuted}>/ {subject.limit}</Txt>
+              <Txt variant="body" color={colors.textMuted}>/ {limit}</Txt>
             </View>
             <Txt variant="eyebrow" color={colors.textMuted} style={{ fontSize: 10 }}>
               LIMITE {percent}%
@@ -88,21 +75,43 @@ function SubjectCard({ subject }: { subject: SubjectData }) {
 export default function DisciplinasScreen() {
   const { colors } = useTheme();
   const styles = useStyles(themeStyles);
+  const db = useBancoDeDados();
   
-  const [searchQuery, setSearchQuery] = React.useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [subjects, setSubjects] = useState<(Disciplina & { total_faltas: number })[]>([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
+      const fetchSubjects = async () => {
+        try {
+          const data = await db.listarDisciplinasComFaltas();
+          if (isActive) {
+            setSubjects(data);
+          }
+        } catch (error) {
+          console.error(error);
+        }
+      };
+      fetchSubjects();
+      return () => {
+        isActive = false;
+      };
+    }, [])
+  );
 
   const filteredSubjects = React.useMemo(() => {
-    if (!searchQuery.trim()) return SUBJECTS;
+    if (!searchQuery.trim()) return subjects;
     
     const removeAccents = (str: string) => str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const lowerQuery = removeAccents(searchQuery.toLowerCase());
     
-    return SUBJECTS.filter((sub) => {
-      const lowerName = removeAccents(sub.name.toLowerCase());
-      const lowerSubtitle = removeAccents(sub.subtitle.toLowerCase());
+    return subjects.filter((sub) => {
+      const lowerName = removeAccents(sub.nome.toLowerCase());
+      const lowerSubtitle = sub.area_estudo ? removeAccents(sub.area_estudo.toLowerCase()) : '';
       return lowerName.includes(lowerQuery) || lowerSubtitle.includes(lowerQuery);
     });
-  }, [searchQuery]);
+  }, [searchQuery, subjects]);
 
   return (
     <View style={styles.screen}>

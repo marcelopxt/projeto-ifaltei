@@ -55,6 +55,23 @@ export function useBancoDeDados() {
     }
   }
 
+  async function listarDisciplinasComFaltas() {
+    try {
+      return await db.getAllAsync<Disciplina & { total_faltas: number }>(`
+        SELECT 
+          d.*, 
+          COALESCE(SUM(f.quantidade), 0) AS total_faltas
+        FROM disciplinas d
+        LEFT JOIN faltas f ON d.id = f.disciplina_id
+        GROUP BY d.id
+        ORDER BY d.id DESC
+      `);
+    } catch (error) {
+      console.error(error);
+      throw error;
+    }
+  }
+
   async function registrarFalta(disciplina_id: number, data_falta: string, quantidade: number) {
     const statement = await db.prepareAsync(
       `INSERT INTO faltas (disciplina_id, data_falta, quantidade) VALUES ($disciplina_id, $data_falta, $quantidade)`
@@ -125,6 +142,7 @@ export function useBancoDeDados() {
   return {
     adicionarDisciplina,
     listarDisciplinas,
+    listarDisciplinasComFaltas,
     editarDisciplina,
     excluirDisciplina,
     registrarFalta,
