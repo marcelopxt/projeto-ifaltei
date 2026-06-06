@@ -1,6 +1,7 @@
 import { Text, type TextProps, type TextStyle } from 'react-native';
 
-import { Colors, Typography } from '@/constants/theme';
+import { Typography } from '@/constants/theme';
+import { useTheme } from '@/contexts/ThemeContext';
 
 type Variant = keyof typeof Typography;
 
@@ -12,9 +13,11 @@ type TxtProps = TextProps & {
 /** Texto tipado que aplica a escala tipográfica do IFALTEI. */
 export function Txt({
   variant = 'body',
-  color = Colors.text,
+  color,
   style,
   ...rest
 }: TxtProps) {
-  return <Text style={[Typography[variant] as TextStyle, { color }, style]} {...rest} />;
+  const { colors } = useTheme();
+  const textColor = color ?? colors.text;
+  return <Text style={[Typography[variant] as TextStyle, { color: textColor }, style]} {...rest} />;
 }

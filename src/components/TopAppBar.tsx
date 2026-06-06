@@ -2,32 +2,36 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Txt } from '@/components/Txt';
-import { Colors, FontFamily, Spacing } from '@/constants/theme';
+import { FontFamily, Spacing, ThemeColors } from '@/constants/theme';
+import { useTheme, useStyles } from '@/contexts/ThemeContext';
 
 export function TopAppBar() {
+  const { colors } = useTheme();
+  const styles = useStyles(themeStyles);
+
   return (
     <View style={styles.bar}>
       <View style={styles.brand}>
-        <Ionicons name="school" size={24} color={Colors.primaryLogo} />
+        <Ionicons name="school" size={24} color={colors.primaryLogo} />
         <Txt style={styles.logo}>IFaltei</Txt>
       </View>
       <Pressable hitSlop={12}>
-        <Ionicons name="notifications-outline" size={22} color={Colors.textMuted} />
+        <Ionicons name="notifications-outline" size={22} color={colors.textMuted} />
       </Pressable>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const themeStyles = (colors: ThemeColors) => StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: colors.border,
   },
   brand: {
     flexDirection: 'row',
@@ -37,6 +41,6 @@ const styles = StyleSheet.create({
   logo: {
     fontFamily: FontFamily.displayExtra,
     fontSize: 24,
-    color: Colors.text,
+    color: colors.text,
   },
 });
