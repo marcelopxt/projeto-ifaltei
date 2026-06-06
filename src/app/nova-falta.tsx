@@ -1,19 +1,86 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, Modal, TouchableOpacity } from 'react-native';
 
 import { Txt } from '@/components/Txt';
 import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
 import { useTheme, useStyles } from '@/contexts/ThemeContext';
-import { useState } from 'react';
+import { useState, useCallback, useMemo } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useBancoDeDados, Disciplina } from '@/database/useBancoDeDados';
+
+type SubjectWithFaltas = Disciplina & { total_faltas: number };
 
 export default function NovaFaltaScreen() {
   const router = useRouter();
   const { subjectId } = useLocalSearchParams<{ subjectId?: string }>();
   const { colors } = useTheme();
   const styles = useStyles(themeStyles);
+  const db = useBancoDeDados();
 
   const [aulasPerdidas, setAulasPerdidas] = useState(2);
+  const [subjects, setSubjects] = useState<SubjectWithFaltas[]>([]);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
+      const fetchSubjects = async () => {
+        try {
+          const data = await db.listarDisciplinasComFaltas();
+          if (isActive) {
+            setSubjects(data);
+            if (subjectId && data.some(s => s.id === Number(subjectId))) {
+              setSelectedId(Number(subjectId));
+            } else if (data.length > 0 && !selectedId) {
+              setSelectedId(data[0].id);
+            }
+          }
+        } catch (error) {
+          console.error(error);
+        }
+      };
+      fetchSubjects();
+      return () => {
+        isActive = false;
+      };
+    }, [subjectId])
+  );
+
+  const selectedSubject = useMemo(() => {
+    return subjects.find(s => s.id === selectedId) || null;
+  }, [subjects, selectedId]);
+
+  const handleSave = async () => {
+    if (!selectedId) return;
+    const date = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+    try {
+      await db.registrarFalta(selectedId, date, aulasPerdidas);
+      router.back();
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  // Calculations
+  const limitPercent = selectedSubject?.limite_faltas_percentual || 25;
+  const totalHours = selectedSubject?.carga_horaria || 80;
+  const currentAbsences = selectedSubject?.total_faltas || 0;
+  
+  const safeLimitHours = (totalHours * limitPercent) / 100;
+  
+  const currentPresence = Math.max(0, ((totalHours - currentAbsences) / totalHours) * 100);
+  const newPresence = Math.max(0, ((totalHours - (currentAbsences + aulasPerdidas)) / totalHours) * 100);
+  
+  const presenceLimit = 100 - limitPercent;
+
+  const isAlert = newPresence <= presenceLimit + 10; // Within 10% of failing
+  const isDanger = newPresence < presenceLimit; // Failed
+
+  const statusColor = isDanger ? colors.dangerStrong : isAlert ? colors.warningText : colors.success;
+  const statusBadgeBg = isDanger ? colors.dangerContainer : isAlert ? colors.warningContainer : colors.successContainer;
+  const statusLabel = isDanger ? 'REPROVADO' : isAlert ? 'ZONA DE ALERTA' : 'SEGURO';
 
   return (
     <View style={styles.screen}>
@@ -40,12 +107,12 @@ export default function NovaFaltaScreen() {
           {/* Disciplina */}
           <View style={styles.field}>
             <Txt variant="label" color={colors.textSecondary}>DISCIPLINA</Txt>
-            <View style={styles.inputBox}>
+            <Pressable style={styles.inputBox} onPress={() => setIsModalOpen(true)}>
               <Txt variant="body" color={colors.text} style={{ fontFamily: FontFamily.medium }}>
-                {subjectId ? 'Programação I' : 'Matemática Avançada II'}
+                {selectedSubject?.nome || 'Selecione uma disciplina'}
               </Txt>
               <Ionicons name="chevron-down" size={20} color={colors.textMuted} />
-            </View>
+            </Pressable>
           </View>
 
           {/* Data da Aula */}
@@ -53,7 +120,7 @@ export default function NovaFaltaScreen() {
             <Txt variant="label" color={colors.textSecondary}>DATA DA AULA</Txt>
             <View style={styles.inputBox}>
               <Txt variant="body" color={colors.text} style={{ fontFamily: FontFamily.medium }}>
-                10/24/2023
+                {new Date().toLocaleDateString('pt-BR')} (Hoje)
               </Txt>
               <Ionicons name="calendar-outline" size={20} color={colors.textMuted} />
             </View>
@@ -82,45 +149,48 @@ export default function NovaFaltaScreen() {
           </View>
 
           {/* Impact Card */}
-          <View style={styles.impactCard}>
-            <View style={styles.impactHeader}>
-              <View style={{ flex: 1 }}>
-                <Txt variant="label" color={colors.text}>Impacto na Projeção</Txt>
-                <Txt variant="caption" color={colors.textSecondary} style={{ marginTop: 2 }}>
-                  Taxa de Presença em Matemática II
-                </Txt>
-              </View>
-              <View style={styles.alertBadge}>
-                <Txt variant="caption" color={colors.warningText} style={{ fontSize: 9, fontFamily: FontFamily.bold }}>
-                  ZONA DE ALERTA
-                </Txt>
-              </View>
-            </View>
-
-            <View style={styles.progressSection}>
-              <View style={styles.progressLabels}>
-                <Txt variant="caption" color={colors.textSecondary}>Atual: 88%</Txt>
-                <Txt variant="label" color={colors.dangerStrong} style={{ fontSize: 16 }}>Após: 82%</Txt>
-              </View>
-              <View style={styles.track}>
-                <View style={[styles.fill, { width: '88%', backgroundColor: colors.primaryLogo }]}>
-                  {/* Fake regression red bar right-aligned in the current progress */}
-                  <View style={{ position: 'absolute', right: 0, width: '15%', height: '100%', backgroundColor: colors.danger, borderTopRightRadius: Radius.pill, borderBottomRightRadius: Radius.pill }} />
+          {selectedSubject && (
+            <View style={styles.impactCard}>
+              <View style={styles.impactHeader}>
+                <View style={{ flex: 1 }}>
+                  <Txt variant="label" color={colors.text}>Impacto na Projeção</Txt>
+                  <Txt variant="caption" color={colors.textSecondary} style={{ marginTop: 2 }}>
+                    Taxa de Presença em {selectedSubject.nome}
+                  </Txt>
+                </View>
+                <View style={[styles.alertBadge, { backgroundColor: statusBadgeBg }]}>
+                  <Txt variant="caption" color={statusColor} style={{ fontSize: 9, fontFamily: FontFamily.bold }}>
+                    {statusLabel}
+                  </Txt>
                 </View>
               </View>
-            </View>
 
-            <View style={styles.warningRow}>
-              <Ionicons name="information-circle-outline" size={16} color={colors.dangerStrong} />
-              <Txt variant="caption" color={colors.textSecondary} style={{ flex: 1 }}>
-                Com 82%, você está a apenas 2 faltas do limite de reprovação (75%).
-              </Txt>
+              <View style={styles.progressSection}>
+                <View style={styles.progressLabels}>
+                  <Txt variant="caption" color={colors.textSecondary}>Atual: {currentPresence.toFixed(1)}%</Txt>
+                  <Txt variant="label" color={statusColor} style={{ fontSize: 16 }}>Após: {newPresence.toFixed(1)}%</Txt>
+                </View>
+                <View style={styles.track}>
+                  <View style={[styles.fill, { width: `${currentPresence}%`, backgroundColor: colors.primaryLogo }]}>
+                    <View style={{ position: 'absolute', right: 0, width: `${((currentPresence - newPresence) / currentPresence) * 100}%`, height: '100%', backgroundColor: colors.danger, borderTopRightRadius: Radius.pill, borderBottomRightRadius: Radius.pill }} />
+                  </View>
+                </View>
+              </View>
+
+              <View style={styles.warningRow}>
+                <Ionicons name="information-circle-outline" size={16} color={statusColor} />
+                <Txt variant="caption" color={colors.textSecondary} style={{ flex: 1 }}>
+                  {isDanger 
+                    ? `Essa falta ultrapassa o limite permitido. Você excederá as ${safeLimitHours} horas.` 
+                    : `Com ${newPresence.toFixed(1)}%, você estará a ${Math.floor(safeLimitHours - (currentAbsences + aulasPerdidas))} horas do limite de reprovação (${presenceLimit}%).`}
+                </Txt>
+              </View>
             </View>
-          </View>
+          )}
 
           {/* Action Buttons */}
           <View style={styles.actions}>
-            <Pressable style={styles.btnPrimary}>
+            <Pressable style={[styles.btnPrimary, !selectedSubject && { opacity: 0.5 }]} onPress={handleSave} disabled={!selectedSubject}>
               <Txt variant="label" color={colors.onPrimary}>Confirmar Falta</Txt>
             </Pressable>
             <Pressable style={styles.btnSecondary} onPress={() => router.back()}>
@@ -133,6 +203,39 @@ export default function NovaFaltaScreen() {
           IFALTEI © 2026
         </Txt>
       </ScrollView>
+
+      {/* Modal de Seleção de Disciplina */}
+      <Modal visible={isModalOpen} animationType="slide" transparent>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }}>
+          <View style={{ backgroundColor: colors.surface, padding: Spacing.xl, borderTopLeftRadius: Radius.xl, borderTopRightRadius: Radius.xl, maxHeight: '80%' }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.lg }}>
+              <Txt variant="h3">Selecione a Disciplina</Txt>
+              <TouchableOpacity onPress={() => setIsModalOpen(false)}>
+                <Ionicons name="close" size={24} color={colors.text} />
+              </TouchableOpacity>
+            </View>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              {subjects.length === 0 ? (
+                <Txt variant="body" color={colors.textMuted} style={{ textAlign: 'center', padding: Spacing.xl }}>Nenhuma disciplina cadastrada.</Txt>
+              ) : (
+                subjects.map(sub => (
+                  <TouchableOpacity 
+                    key={sub.id} 
+                    style={{ paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border }}
+                    onPress={() => {
+                      setSelectedId(sub.id);
+                      setIsModalOpen(false);
+                    }}
+                  >
+                    <Txt variant="label" color={selectedId === sub.id ? colors.primaryLogo : colors.text}>{sub.nome}</Txt>
+                  </TouchableOpacity>
+                ))
+              )}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
     </View>
   );
 }

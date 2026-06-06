@@ -1,25 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Link, useLocalSearchParams, useRouter } from 'expo-router';
+import { Link, useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Txt } from '@/components/Txt';
 import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
 import { useTheme, useStyles } from '@/contexts/ThemeContext';
-
-type HistoryItem = {
-  id: string;
-  month: string;
-  day: string;
-  title: string;
-  details: string;
-  status: 'PENDENTE' | 'JUSTIFICADA';
-};
-
-const HISTORY: HistoryItem[] = [
-  { id: '1', month: 'OUT', day: '14', title: 'Aula Dupla', details: '2 horas • Sessão de Lab', status: 'PENDENTE' },
-  { id: '2', month: 'OUT', day: '12', title: 'Aula Normal', details: '1 hora • Teórica\nSala 4', status: 'JUSTIFICADA' },
-  { id: '3', month: 'SET', day: '28', title: 'Oficina', details: '4 horas • Atividade Extra', status: 'PENDENTE' },
-];
+import { useState, useCallback } from 'react';
+import { useBancoDeDados, Disciplina, Falta } from '@/database/useBancoDeDados';
 
 function Header() {
   const router = useRouter();
@@ -36,10 +23,63 @@ function Header() {
   );
 }
 
+function formatDateStr(dateStr: string) {
+  const parts = dateStr.split('-');
+  if (parts.length !== 3) return { month: '???', day: '??' };
+  const [yyyy, mm, dd] = parts;
+  const months = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+  return { month: months[parseInt(mm, 10) - 1], day: dd };
+}
+
 export default function SubjectDetailsScreen() {
-  const { id } = useLocalSearchParams();
+  const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useTheme();
   const styles = useStyles(themeStyles);
+  const db = useBancoDeDados();
+
+  const [subject, setSubject] = useState<(Disciplina & { total_faltas: number }) | null>(null);
+  const [history, setHistory] = useState<Falta[]>([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
+      const fetchData = async () => {
+        if (!id) return;
+        try {
+          const subjects = await db.listarDisciplinasComFaltas();
+          const target = subjects.find(s => s.id === Number(id));
+          if (target && isActive) setSubject(target);
+
+          const historyData = await db.obterFaltasDaDisciplina(Number(id));
+          if (isActive) setHistory(historyData);
+        } catch (error) {
+          console.error(error);
+        }
+      };
+      fetchData();
+      return () => { isActive = false; };
+    }, [id])
+  );
+
+  if (!subject) {
+    return (
+      <View style={[styles.screen, { justifyContent: 'center', alignItems: 'center' }]}>
+        <Txt color={colors.textSecondary}>Carregando...</Txt>
+      </View>
+    );
+  }
+
+  const totalHours = subject.carga_horaria || 0;
+  const currentAbsences = subject.total_faltas || 0;
+  const limitPercent = subject.limite_faltas_percentual || 0;
+  const safeLimitHours = (totalHours * limitPercent) / 100;
+  
+  const presenceScore = totalHours > 0 ? Math.max(0, ((totalHours - currentAbsences) / totalHours) * 100) : 100;
+  const remainingAbsences = Math.floor(safeLimitHours - currentAbsences);
+  const percentUsed = safeLimitHours > 0 ? (currentAbsences / safeLimitHours) * 100 : 0;
+  
+  const isDanger = currentAbsences >= safeLimitHours;
+  const isWarning = percentUsed >= 75 && !isDanger;
 
   return (
     <View style={styles.screen}>
@@ -49,55 +89,61 @@ export default function SubjectDetailsScreen() {
         {/* Title Section */}
         <View style={styles.titleSection}>
           <Txt variant="eyebrow" color={colors.warningText}>
-            INFORMÁTICA / 1º SEMESTRE
+            {subject.area_estudo ? subject.area_estudo.toUpperCase() : 'GERAL'} / {subject.semestre || 'SEM SEMESTRE'}
           </Txt>
-          <Txt variant="h1" style={{ fontSize: 40, lineHeight: 44 }}>Programação I</Txt>
+          <Txt variant="h1" style={{ fontSize: 40, lineHeight: 44 }}>{subject.nome}</Txt>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginTop: Spacing.xs }}>
             <View style={styles.statusBadge}>
               <Txt variant="caption" color={colors.onPrimary}>Em Curso</Txt>
             </View>
             <Txt variant="body" color={colors.textSecondary}>
-              85% Pontuação de Presença
+              {presenceScore.toFixed(1)}% Pontuação de Presença
             </Txt>
           </View>
         </View>
 
         {/* Current Absences Card */}
-        <View style={styles.absencesCard}>
+        <View style={[styles.absencesCard, isDanger && { backgroundColor: colors.danger }]}>
           <Txt variant="eyebrow" color={colors.onPrimary} style={{ opacity: 0.8 }}>
             FALTAS ATUAIS
           </Txt>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: Spacing.xs }}>
             <Txt style={{ fontFamily: FontFamily.displayExtra, fontSize: 64, lineHeight: 70, color: colors.onPrimary }}>
-              12
+              {currentAbsences}
             </Txt>
             <Txt variant="h3" color={colors.onPrimary} style={{ opacity: 0.8 }}>
-              / 20 Limite
+              / {safeLimitHours} Limite
             </Txt>
           </View>
 
           <View style={styles.track}>
-            <View style={styles.fill} />
+            <View style={[styles.fill, { width: `${Math.min(100, percentUsed)}%`, backgroundColor: isDanger ? 'rgba(255,255,255,0.8)' : colors.onPrimary }]} />
           </View>
 
           <View style={styles.infoRow}>
-            <Ionicons name="information-circle-outline" size={16} color={colors.onPrimary} />
+            <Ionicons name={isDanger ? "warning" : "information-circle-outline"} size={16} color={colors.onPrimary} />
             <Txt variant="caption" color={colors.onPrimary} style={{ flex: 1 }}>
-              Você pode faltar mais 8 aulas antes de reprovar.
+              {isDanger 
+                ? 'Você ultrapassou o limite máximo de faltas. Risco crítico de reprovação!' 
+                : remainingAbsences === 0 
+                  ? 'Você não pode mais faltar, está exatamente no limite!' 
+                  : `Você pode faltar mais ${remainingAbsences} aulas antes de reprovar.`}
             </Txt>
           </View>
         </View>
 
         {/* Warning Card */}
-        <View style={styles.warningCard}>
-          <Ionicons name="warning-outline" size={24} color={colors.warningText} />
-          <View style={{ gap: 2 }}>
-            <Txt variant="title" color={colors.warningText}>Aviso de Proximidade</Txt>
-            <Txt variant="body" color={colors.warningText} style={{ opacity: 0.8 }}>
-              Aproximando-se do limite de 75%.
-            </Txt>
+        {isWarning && (
+          <View style={styles.warningCard}>
+            <Ionicons name="warning-outline" size={24} color={colors.warningText} />
+            <View style={{ gap: 2 }}>
+              <Txt variant="title" color={colors.warningText}>Aviso de Proximidade</Txt>
+              <Txt variant="body" color={colors.warningText} style={{ opacity: 0.8 }}>
+                Aproximando-se do limite. Faltas atingiram {percentUsed.toFixed(0)}%.
+              </Txt>
+            </View>
           </View>
-        </View>
+        )}
 
         {/* History Section */}
         <View style={styles.historySection}>
@@ -114,35 +160,35 @@ export default function SubjectDetailsScreen() {
           </View>
 
           <View style={styles.historyList}>
-            {HISTORY.map((item) => {
-              const isPending = item.status === 'PENDENTE';
-              const badgeColor = isPending ? colors.danger : colors.success;
-              const badgeBg = isPending ? colors.dangerContainer : colors.successContainer;
-              const badgeIcon = isPending ? 'alert-circle-outline' : 'checkmark-circle-outline';
-
-              return (
-                <Link key={item.id} href={`/falta/${item.id}` as any} asChild>
-                  <Pressable style={styles.historyItem}>
+            {history.length === 0 ? (
+              <Txt variant="body" color={colors.textMuted} style={{ textAlign: 'center', paddingVertical: Spacing.xl }}>
+                Nenhuma falta registrada ainda.
+              </Txt>
+            ) : (
+              history.map((item) => {
+                const dateParts = formatDateStr(item.data_falta);
+                return (
+                  <View key={item.id} style={styles.historyItem}>
                     <View style={styles.dateCol}>
-                      <Txt variant="eyebrow" style={{ fontSize: 10 }}>{item.month}</Txt>
-                      <Txt variant="h2">{item.day}</Txt>
+                      <Txt variant="eyebrow" style={{ fontSize: 10 }}>{dateParts.month}</Txt>
+                      <Txt variant="h2">{dateParts.day}</Txt>
                     </View>
                     <View style={styles.infoCol}>
-                      <Txt variant="title">{item.title}</Txt>
+                      <Txt variant="title">{item.quantidade > 1 ? `${item.quantidade} Aulas Perdidas` : 'Falta Única'}</Txt>
                       <Txt variant="caption" color={colors.textSecondary}>
-                        {item.details}
+                        Registrada via App
                       </Txt>
                     </View>
-                    <View style={[styles.itemBadge, { backgroundColor: badgeBg }]}>
-                      <Ionicons name={badgeIcon} size={12} color={badgeColor} />
-                      <Txt variant="caption" color={badgeColor} style={{ fontSize: 9, fontFamily: FontFamily.bold }}>
-                        {item.status}
+                    <View style={[styles.itemBadge, { backgroundColor: colors.dangerContainer }]}>
+                      <Ionicons name="alert-circle-outline" size={12} color={colors.danger} />
+                      <Txt variant="caption" color={colors.danger} style={{ fontSize: 9, fontFamily: FontFamily.bold }}>
+                        REGISTRADA
                       </Txt>
                     </View>
-                  </Pressable>
-                </Link>
-              );
-            })}
+                  </View>
+                );
+              })
+            )}
           </View>
         </View>
 
