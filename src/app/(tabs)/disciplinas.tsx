@@ -166,15 +166,17 @@ export default function DisciplinasScreen() {
           </Link>
         </View>
 
-        <View style={styles.banner}>
-          <Txt variant="h2" color={colors.onPrimary}>
-            Organize seu{'\n'}semestre com{'\n'}precisão.
-          </Txt>
-          <Pressable style={styles.bannerBtn}>
-            <Txt variant="label" color={colors.primaryDark}>Ver Relatório do Semestre</Txt>
-            <Ionicons name="arrow-forward" size={16} color={colors.primaryDark} />
+        <Link href="/relatorio" asChild>
+          <Pressable style={styles.banner}>
+            <Txt variant="h2" color={colors.onPrimary}>
+              Organize seu{'\n'}semestre com{'\n'}precisão.
+            </Txt>
+            <View style={styles.bannerBtn}>
+              <Txt variant="label" color={colors.primaryDark}>Ver Relatório do Semestre</Txt>
+              <Ionicons name="arrow-forward" size={16} color={colors.primaryDark} />
+            </View>
           </Pressable>
-        </View>
+        </Link>
 
       </ScrollView>
 
