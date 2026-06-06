@@ -1,56 +1,103 @@
-# Welcome to your Expo app 👋
+# IFALTEI
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicativo móvel para controle de faltas e frequência acadêmica. O IFALTEI ajuda estudantes a acompanhar quantas aulas podem faltar em cada disciplina antes de ultrapassar o limite permitido, evitando reprovação por falta.
 
-## Get started
+Projeto desenvolvido como Projeto Integrador universitário.
 
-1. Install dependencies
+## Sobre o projeto
 
-   ```bash
-   npm install
-   ```
+A cada disciplina cadastrada o aluno informa o total de aulas e o limite de faltas permitido (em %). Conforme as faltas são lançadas, o app calcula automaticamente a frequência geral, o nível de risco de cada matéria e quantas faltas ainda restam dentro do limite seguro.
 
-2. Start the app
+### Principais funcionalidades
 
-   ```bash
-   npx expo start
-   ```
+- **Painel inicial** com frequência geral, total de faltas, limite seguro disponível e nível de risco acadêmico (Seguro / Moderado / Alto).
+- **Disciplinas**: cadastro, edição e exclusão, definindo total de aulas e percentual máximo de faltas.
+- **Lançamento de faltas** por disciplina, com data e quantidade de aulas perdidas.
+- **Justificativa de faltas**: anexe documentos (imagem ou arquivo) a uma falta, alterando o status para "Justificada".
+- **Relatório analítico** com a situação detalhada de cada disciplina e opção de compartilhamento.
+- **Perfil** do estudante (nome, curso e semestre).
+- **Tema claro/escuro** automático conforme o sistema.
+- **Armazenamento 100% local** com SQLite — os dados ficam no próprio dispositivo.
 
-In the output, you'll find options to open the app in a
+## Tecnologias
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- [Expo](https://docs.expo.dev/versions/v56.0.0/) `~54` e React Native `0.81`
+- [Expo Router](https://docs.expo.dev/router/introduction/) (roteamento baseado em arquivos, com typed routes)
+- React `19` + TypeScript
+- [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/) (banco de dados local)
+- expo-image-picker, expo-document-picker, expo-file-system e expo-sharing (anexos e exportação)
+- React Native Reanimated e Gesture Handler
+- Fontes Inter e Manrope (via `@expo-google-fonts`)
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Estrutura do projeto
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+src/
+├── app/                    # Telas (Expo Router, file-based routing)
+│   ├── _layout.tsx         # Layout raiz: tema, fontes e provider do SQLite
+│   ├── (tabs)/             # Abas principais: Início, Disciplinas, Perfil
+│   ├── disciplina/[id].tsx # Detalhe da disciplina
+│   ├── falta/[id].tsx      # Detalhe/justificativa de uma falta
+│   ├── nova-disciplina.tsx # Cadastro de disciplina
+│   ├── nova-falta.tsx      # Lançamento de falta
+│   └── relatorio.tsx       # Relatório analítico
+├── components/             # Componentes reutilizáveis (Txt, TopAppBar)
+├── constants/theme.ts      # Cores, espaçamentos, tipografia
+├── contexts/ThemeContext   # Provider de tema claro/escuro
+└── database/
+    ├── schema.ts           # Criação de tabelas e migrações
+    └── useBancoDeDados.ts  # Hook com as operações do banco
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### Modelo de dados (SQLite)
 
-### Other setup steps
+- **disciplinas**: `id`, `nome`, `total_aulas`, `limite_faltas_percentual`, `criado_em`
+- **faltas**: `id`, `disciplina_id`, `data_falta`, `quantidade`, `status`, `documento_uri`, `documento_nome`, `criado_em`
+- **perfil**: `id`, `nome`, `curso`, `semestre`
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Como executar
 
-## Learn more
+### Pré-requisitos
 
-To learn more about developing your project with Expo, look at the following resources:
+- [Node.js](https://nodejs.org/) (LTS)
+- App **Expo Go** no celular, ou um emulador Android / simulador iOS
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### Passos
 
-## Join the community
+1. Instale as dependências:
 
-Join our community of developers creating universal apps.
+```bash
+npm install
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+2. Inicie o servidor de desenvolvimento:
+
+```bash
+npm start
+```
+
+3. Abra o app a partir do output do terminal:
+
+- Escaneie o QR Code com o app **Expo Go** (Android/iOS)
+- Pressione `a` para abrir no **Android**
+- Pressione `i` para abrir no **iOS**
+- Pressione `w` para abrir no **navegador (web)**
+
+### Outros comandos
+
+```bash
+npm run android   # abre direto no Android
+npm run ios       # abre direto no iOS
+npm run web       # abre no navegador
+npm run lint      # verifica o código com o ESLint
+```
+
+## Build
+
+O projeto está configurado para [EAS Build](https://docs.expo.dev/build/introduction/). Para gerar um APK de teste (Android):
+
+```bash
+npx eas build -p android --profile preview
+```
+
+Os perfis de build disponíveis (`development`, `preview`, `production`) estão definidos em `eas.json`.
