@@ -171,11 +171,15 @@ export default function NovaDisciplinaScreen() {
 
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.sm }}>
             <Txt variant="caption" color={colors.textMuted} style={{ fontSize: 9 }}>MÍNIMO</Txt>
-            <View style={styles.institutionalBadge}>
+            <Pressable 
+              style={({ pressed }) => [styles.institutionalBadge, pressed && { opacity: 0.7 }]}
+              onPress={() => setLimit(25)}
+              hitSlop={12}
+            >
               <Txt variant="caption" color={colors.primaryLogo} style={{ fontSize: 9, fontFamily: FontFamily.bold }}>
                 PADRÃO INSTITUCIONAL
               </Txt>
-            </View>
+            </Pressable>
             <Txt variant="caption" color={colors.textMuted} style={{ fontSize: 9 }}>MÁXIMO</Txt>
           </View>
         </View>
