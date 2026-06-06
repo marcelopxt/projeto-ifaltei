@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View, Modal, TouchableOpacity } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, Modal, TouchableOpacity, Platform } from 'react-native';
+import DateTimePicker from '@react-native-community/datetimepicker';
 
 import { Txt } from '@/components/Txt';
 import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
@@ -22,6 +23,9 @@ export default function NovaFaltaScreen() {
   const [subjects, setSubjects] = useState<SubjectWithFaltas[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  
+  const [date, setDate] = useState(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -54,12 +58,24 @@ export default function NovaFaltaScreen() {
 
   const handleSave = async () => {
     if (!selectedId) return;
-    const date = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+    
+    // Adjust for timezone offset to prevent date shifting
+    const offset = date.getTimezoneOffset() * 60000;
+    const localDate = new Date(date.getTime() - offset);
+    const dateStr = localDate.toISOString().split('T')[0]; // YYYY-MM-DD
+    
     try {
-      await db.registrarFalta(selectedId, date, aulasPerdidas);
+      await db.registrarFalta(selectedId, dateStr, aulasPerdidas);
       router.back();
     } catch (error) {
       console.error(error);
+    }
+  };
+
+  const onDateChange = (event: any, selectedDate?: Date) => {
+    setShowDatePicker(Platform.OS === 'ios');
+    if (selectedDate) {
+      setDate(selectedDate);
     }
   };
 
@@ -118,12 +134,21 @@ export default function NovaFaltaScreen() {
           {/* Data da Aula */}
           <View style={styles.field}>
             <Txt variant="label" color={colors.textSecondary}>DATA DA AULA</Txt>
-            <View style={styles.inputBox}>
+            <Pressable style={styles.inputBox} onPress={() => setShowDatePicker(true)}>
               <Txt variant="body" color={colors.text} style={{ fontFamily: FontFamily.medium }}>
-                {new Date().toLocaleDateString('pt-BR')} (Hoje)
+                {date.toLocaleDateString('pt-BR')} {date.toDateString() === new Date().toDateString() && '(Hoje)'}
               </Txt>
               <Ionicons name="calendar-outline" size={20} color={colors.textMuted} />
-            </View>
+            </Pressable>
+            {showDatePicker && (
+              <DateTimePicker
+                value={date}
+                mode="date"
+                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                onChange={onDateChange}
+                maximumDate={new Date()}
+              />
+            )}
           </View>
 
           {/* Aulas Perdidas */}

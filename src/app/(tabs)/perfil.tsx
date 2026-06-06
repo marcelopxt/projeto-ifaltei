@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Modal, Pressable, ScrollView, StyleSheet, View, Alert } from 'react-native';
-import { useState } from 'react';
-import * as FileSystem from 'expo-file-system';
+import { useState, useCallback } from 'react';
+import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
+import { useFocusEffect } from 'expo-router';
 
 import { Txt } from '@/components/Txt';
 import { TopAppBar } from '@/components/TopAppBar';
@@ -124,6 +125,32 @@ export default function PerfilScreen() {
   
   const [themeModalVisible, setThemeModalVisible] = useState(false);
   const [tempMode, setTempMode] = useState(mode);
+  const [globalPresence, setGlobalPresence] = useState(100);
+
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
+      const fetchStats = async () => {
+        try {
+          const data = await db.listarDisciplinasComFaltas();
+          if (isActive) {
+            let totalCarga = 0;
+            let totalFaltas = 0;
+            data.forEach(sub => {
+              totalCarga += sub.carga_horaria;
+              totalFaltas += sub.total_faltas;
+            });
+            const presence = totalCarga > 0 ? Math.max(0, ((totalCarga - totalFaltas) / totalCarga) * 100) : 100;
+            setGlobalPresence(presence);
+          }
+        } catch (error) {
+          console.error(error);
+        }
+      };
+      fetchStats();
+      return () => { isActive = false; };
+    }, [])
+  );
 
   const handleOpenThemeModal = () => {
     setTempMode(mode);
@@ -148,6 +175,7 @@ export default function PerfilScreen() {
             try {
               await db.limparBancoDeDados();
               Alert.alert("Sucesso", "O banco de dados foi limpo e zerado para um novo semestre.");
+              setGlobalPresence(100); // Reset UI optimistic
             } catch (e) {
               Alert.alert("Erro", "Não foi possível limpar o banco.");
             }
@@ -162,7 +190,7 @@ export default function PerfilScreen() {
       const data = await db.exportarDadosParaJSON();
       const jsonStr = JSON.stringify(data, null, 2);
       const fileUri = FileSystem.documentDirectory + 'ifaltei_backup.json';
-      await FileSystem.writeAsStringAsync(fileUri, jsonStr, { encoding: FileSystem.EncodingType.UTF8 });
+      await FileSystem.writeAsStringAsync(fileUri, jsonStr, { encoding: 'utf8' });
       
       const canShare = await Sharing.isAvailableAsync();
       if (canShare) {
@@ -223,9 +251,9 @@ export default function PerfilScreen() {
           <Txt
             color={colors.onPrimary}
             style={{ fontFamily: FontFamily.displayExtra, fontSize: 48, lineHeight: 52 }}>
-            92%
+            {globalPresence.toFixed(1)}%
           </Txt>
-          <ProgressBar percent={92} color={colors.onPrimary} />
+          <ProgressBar percent={globalPresence} color={colors.onPrimary} />
         </View>
 
         {/* Section: Experiência */}
