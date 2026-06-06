@@ -7,7 +7,17 @@ export async function iniciarBancoDeDados(db: SQLiteDatabase) {
       await db.execAsync(`ALTER TABLE disciplinas RENAME COLUMN carga_horaria TO total_aulas;`);
       console.log('Migração concluída: carga_horaria -> total_aulas');
     } catch (e) {
-      // Falha esperada se a coluna já tiver sido renomeada ou a tabela não existir
+      // Falha esperada
+    }
+
+    // Migração de Detalhes de Falta
+    try {
+      await db.execAsync(`ALTER TABLE faltas ADD COLUMN status TEXT DEFAULT 'Não Justificada';`);
+      await db.execAsync(`ALTER TABLE faltas ADD COLUMN documento_uri TEXT;`);
+      await db.execAsync(`ALTER TABLE faltas ADD COLUMN documento_nome TEXT;`);
+      console.log('Migração concluída: anexos em faltas');
+    } catch (e) {
+      // Falha esperada
     }
 
     // Tabela de Disciplinas
@@ -30,6 +40,9 @@ export async function iniciarBancoDeDados(db: SQLiteDatabase) {
         disciplina_id INTEGER NOT NULL,
         data_falta TEXT NOT NULL,
         quantidade INTEGER NOT NULL,
+        status TEXT DEFAULT 'Não Justificada',
+        documento_uri TEXT,
+        documento_nome TEXT,
         criado_em DATETIME DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (disciplina_id) REFERENCES disciplinas (id) ON DELETE CASCADE
       );

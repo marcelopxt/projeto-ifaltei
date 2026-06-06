@@ -168,24 +168,26 @@ export default function SubjectDetailsScreen() {
               history.map((item) => {
                 const dateParts = formatDateStr(item.data_falta);
                 return (
-                  <View key={item.id} style={styles.historyItem}>
-                    <View style={styles.dateCol}>
-                      <Txt variant="eyebrow" style={{ fontSize: 10 }}>{dateParts.month}</Txt>
-                      <Txt variant="h2">{dateParts.day}</Txt>
-                    </View>
-                    <View style={styles.infoCol}>
-                      <Txt variant="title">{item.quantidade > 1 ? `${item.quantidade} Aulas Perdidas` : 'Falta Única'}</Txt>
-                      <Txt variant="caption" color={colors.textSecondary}>
-                        Registrada via App
-                      </Txt>
-                    </View>
-                    <View style={[styles.itemBadge, { backgroundColor: colors.dangerContainer }]}>
-                      <Ionicons name="alert-circle-outline" size={12} color={colors.danger} />
-                      <Txt variant="caption" color={colors.danger} style={{ fontSize: 9, fontFamily: FontFamily.bold }}>
-                        REGISTRADA
-                      </Txt>
-                    </View>
-                  </View>
+                  <Link key={item.id} href={`/falta/${item.id}` as any} asChild>
+                    <Pressable style={styles.historyItem}>
+                      <View style={styles.dateCol}>
+                        <Txt variant="eyebrow" style={{ fontSize: 10 }}>{dateParts.month}</Txt>
+                        <Txt variant="h2">{dateParts.day}</Txt>
+                      </View>
+                      <View style={styles.infoCol}>
+                        <Txt variant="title">{item.quantidade > 1 ? `${item.quantidade} Aulas Perdidas` : 'Falta Única'}</Txt>
+                        <Txt variant="caption" color={colors.textSecondary}>
+                          Registrada via App
+                        </Txt>
+                      </View>
+                      <View style={[styles.itemBadge, { backgroundColor: item.status === 'Justificada' ? colors.successContainer : colors.dangerContainer }]}>
+                        <Ionicons name={item.status === 'Justificada' ? 'checkmark-circle-outline' : 'alert-circle-outline'} size={12} color={item.status === 'Justificada' ? colors.success : colors.danger} />
+                        <Txt variant="caption" color={item.status === 'Justificada' ? colors.success : colors.danger} style={{ fontSize: 9, fontFamily: FontFamily.bold }}>
+                          {item.status === 'Justificada' ? 'JUSTIFICADA' : 'NÃO JUSTIFICADA'}
+                        </Txt>
+                      </View>
+                    </Pressable>
+                  </Link>
                 );
               })
             )}

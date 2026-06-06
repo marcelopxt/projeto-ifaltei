@@ -14,6 +14,9 @@ export type Falta = {
   disciplina_id: number;
   data_falta: string;
   quantidade: number;
+  status: string;
+  documento_uri: string | null;
+  documento_nome: string | null;
   criado_em: string;
 };
 
@@ -98,6 +101,50 @@ export function useBancoDeDados() {
       );
     } catch (error) {
       throw error;
+    }
+  }
+
+  async function obterFaltaPorId(id: number): Promise<Falta & { disciplina_nome: string }> {
+    try {
+      const result = await db.getFirstAsync<Falta & { disciplina_nome: string }>(
+        'SELECT faltas.*, disciplinas.nome as disciplina_nome FROM faltas JOIN disciplinas ON faltas.disciplina_id = disciplinas.id WHERE faltas.id = ?',
+        [id]
+      );
+      if (!result) throw new Error('Falta não encontrada');
+      return result;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async function anexarDocumentoFalta(id: number, uri: string, nome: string) {
+    const statement = await db.prepareAsync(
+      `UPDATE faltas SET status = 'Justificada', documento_uri = $uri, documento_nome = $nome WHERE id = $id`
+    );
+    try {
+      await statement.executeAsync({ $id: id, $uri: uri, $nome: nome });
+    } finally {
+      await statement.finalizeAsync();
+    }
+  }
+
+  async function removerDocumentoFalta(id: number) {
+    const statement = await db.prepareAsync(
+      `UPDATE faltas SET status = 'Não Justificada', documento_uri = null, documento_nome = null WHERE id = $id`
+    );
+    try {
+      await statement.executeAsync({ $id: id });
+    } finally {
+      await statement.finalizeAsync();
+    }
+  }
+
+  async function removerFalta(id: number) {
+    const statement = await db.prepareAsync(`DELETE FROM faltas WHERE id = $id`);
+    try {
+      await statement.executeAsync({ $id: id });
+    } finally {
+      await statement.finalizeAsync();
     }
   }
 
@@ -186,6 +233,10 @@ export function useBancoDeDados() {
     excluirDisciplina,
     registrarFalta,
     obterFaltasDaDisciplina,
+    obterFaltaPorId,
+    anexarDocumentoFalta,
+    removerDocumentoFalta,
+    removerFalta,
     limparBancoDeDados,
     exportarDadosParaJSON,
     obterPerfil,
