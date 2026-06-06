@@ -63,10 +63,15 @@ function RootContent() {
   );
 }
 
+import { SQLiteProvider } from 'expo-sqlite';
+import { iniciarBancoDeDados } from '@/database/schema';
+
 export default function RootLayout() {
   return (
     <ThemeProvider>
-      <RootContent />
+      <SQLiteProvider databaseName="ifaltei.db" onInit={iniciarBancoDeDados}>
+        <RootContent />
+      </SQLiteProvider>
     </ThemeProvider>
   );
 }

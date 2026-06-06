@@ -1,0 +1,133 @@
+import { useSQLiteContext } from 'expo-sqlite';
+
+export type Disciplina = {
+  id: number;
+  nome: string;
+  area_estudo: string | null;
+  carga_horaria: number;
+  limite_faltas_percentual: number;
+  semestre: string | null;
+  criado_em: string;
+};
+
+export type Falta = {
+  id: number;
+  disciplina_id: number;
+  data_falta: string;
+  quantidade: number;
+  criado_em: string;
+};
+
+export function useBancoDeDados() {
+  const db = useSQLiteContext();
+
+  async function adicionarDisciplina(
+    nome: string, 
+    area_estudo: string, 
+    carga_horaria: number, 
+    limite_faltas_percentual: number, 
+    semestre: string
+  ) {
+    const statement = await db.prepareAsync(
+      `INSERT INTO disciplinas (nome, area_estudo, carga_horaria, limite_faltas_percentual, semestre) 
+       VALUES ($nome, $area_estudo, $carga_horaria, $limite_faltas_percentual, $semestre)`
+    );
+    try {
+      const result = await statement.executeAsync({
+        $nome: nome,
+        $area_estudo: area_estudo,
+        $carga_horaria: carga_horaria,
+        $limite_faltas_percentual: limite_faltas_percentual,
+        $semestre: semestre
+      });
+      return result.lastInsertRowId;
+    } finally {
+      await statement.finalizeAsync();
+    }
+  }
+
+  async function listarDisciplinas() {
+    try {
+      return await db.getAllAsync<Disciplina>('SELECT * FROM disciplinas ORDER BY id DESC');
+    } catch (error) {
+      console.error(error);
+      throw error;
+    }
+  }
+
+  async function registrarFalta(disciplina_id: number, data_falta: string, quantidade: number) {
+    const statement = await db.prepareAsync(
+      `INSERT INTO faltas (disciplina_id, data_falta, quantidade) VALUES ($disciplina_id, $data_falta, $quantidade)`
+    );
+    try {
+      const result = await statement.executeAsync({
+        $disciplina_id: disciplina_id,
+        $data_falta: data_falta,
+        $quantidade: quantidade
+      });
+      return result.lastInsertRowId;
+    } finally {
+      await statement.finalizeAsync();
+    }
+  }
+
+  async function obterFaltasDaDisciplina(disciplina_id: number) {
+    try {
+      return await db.getAllAsync<Falta>(
+        'SELECT * FROM faltas WHERE disciplina_id = ? ORDER BY data_falta DESC', 
+        [disciplina_id]
+      );
+    } catch (error) {
+      console.error(error);
+      throw error;
+    }
+  }
+
+  async function editarDisciplina(
+    id: number,
+    nome: string, 
+    area_estudo: string, 
+    carga_horaria: number, 
+    limite_faltas_percentual: number, 
+    semestre: string
+  ) {
+    const statement = await db.prepareAsync(
+      `UPDATE disciplinas 
+       SET nome = $nome, area_estudo = $area_estudo, carga_horaria = $carga_horaria, 
+           limite_faltas_percentual = $limite_faltas_percentual, semestre = $semestre
+       WHERE id = $id`
+    );
+    try {
+      await statement.executeAsync({
+        $id: id,
+        $nome: nome,
+        $area_estudo: area_estudo,
+        $carga_horaria: carga_horaria,
+        $limite_faltas_percentual: limite_faltas_percentual,
+        $semestre: semestre
+      });
+    } finally {
+      await statement.finalizeAsync();
+    }
+  }
+
+  async function excluirDisciplina(id: number) {
+    const statement = await db.prepareAsync(
+      `DELETE FROM disciplinas WHERE id = $id`
+    );
+    try {
+      await statement.executeAsync({ $id: id });
+    } finally {
+      await statement.finalizeAsync();
+    }
+  }
+
+  return {
+    adicionarDisciplina,
+    listarDisciplinas,
+    editarDisciplina,
+    excluirDisciplina,
+    registrarFalta,
+    obterFaltasDaDisciplina
+  };
+}
