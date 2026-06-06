@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Modal, Pressable, ScrollView, StyleSheet, View, Alert } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View, Alert, TextInput } from 'react-native';
 import { useState, useCallback } from 'react';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
@@ -9,7 +9,7 @@ import { Txt } from '@/components/Txt';
 import { TopAppBar } from '@/components/TopAppBar';
 import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
 import { useTheme, useStyles } from '@/contexts/ThemeContext';
-import { useBancoDeDados } from '@/database/useBancoDeDados';
+import { useBancoDeDados, Perfil } from '@/database/useBancoDeDados';
 
 function ProgressBar({ percent, color }: { percent: number; color: string }) {
   const styles = useStyles(themeStyles);
@@ -127,11 +127,28 @@ export default function PerfilScreen() {
   const [tempMode, setTempMode] = useState(mode);
   const [globalPresence, setGlobalPresence] = useState(100);
 
+  // Profile Form States
+  const [perfil, setPerfil] = useState<Perfil>({ id: 1, nome: '', curso: '', semestre: '' });
+  const [isEditProfileVisible, setIsEditProfileVisible] = useState(false);
+  const [editNome, setEditNome] = useState('');
+  const [editCurso, setEditCurso] = useState('');
+  const [editSemestre, setEditSemestre] = useState('');
+
   useFocusEffect(
     useCallback(() => {
       let isActive = true;
       const fetchStats = async () => {
         try {
+          // Fetch Profile
+          const p = await db.obterPerfil();
+          if (isActive) {
+            setPerfil(p);
+            setEditNome(p.nome);
+            setEditCurso(p.curso);
+            setEditSemestre(p.semestre);
+          }
+
+          // Fetch Faltas
           const data = await db.listarDisciplinasComFaltas();
           if (isActive) {
             let totalCarga = 0;
@@ -162,10 +179,20 @@ export default function PerfilScreen() {
     setThemeModalVisible(false);
   };
 
+  const handleSaveProfile = async () => {
+    try {
+      await db.atualizarPerfil(editNome, editCurso, editSemestre);
+      setPerfil({ id: 1, nome: editNome, curso: editCurso, semestre: editSemestre });
+      setIsEditProfileVisible(false);
+    } catch (e) {
+      Alert.alert("Erro", "Não foi possível salvar o perfil.");
+    }
+  };
+
   const handleClearDatabase = () => {
     Alert.alert(
       "Finalizar Semestre",
-      "Tem certeza que deseja apagar todas as disciplinas e faltas? Esta ação não pode ser desfeita.",
+      "Tem certeza que deseja apagar todas as disciplinas e faltas? Esta ação não pode ser desfeita. (O perfil não será apagado)",
       [
         { text: "Cancelar", style: "cancel" },
         { 
@@ -174,8 +201,8 @@ export default function PerfilScreen() {
           onPress: async () => {
             try {
               await db.limparBancoDeDados();
-              Alert.alert("Sucesso", "O banco de dados foi limpo e zerado para um novo semestre.");
-              setGlobalPresence(100); // Reset UI optimistic
+              Alert.alert("Sucesso", "As disciplinas e faltas foram apagadas. Você pode começar um novo semestre!");
+              setGlobalPresence(100); 
             } catch (e) {
               Alert.alert("Erro", "Não foi possível limpar o banco.");
             }
@@ -215,6 +242,13 @@ export default function PerfilScreen() {
         
         {/* Profile Card */}
         <View style={styles.profileCard}>
+          <Pressable 
+            style={styles.editProfileBtn}
+            onPress={() => setIsEditProfileVisible(true)}
+            hitSlop={12}
+          >
+            <Ionicons name="pencil" size={20} color={colors.textMuted} />
+          </Pressable>
           <View style={styles.avatarBorder}>
             <View style={styles.avatar}>
               <Ionicons name="person" size={48} color={colors.onPrimary} />
@@ -224,9 +258,9 @@ export default function PerfilScreen() {
             <Txt variant="eyebrow" color={colors.primaryLogo}>
               Conta de Estudante
             </Txt>
-            <Txt variant="h2">Ricardo Silva</Txt>
-            <Txt variant="body" color={colors.textMuted}>
-              Ciência da Computação • 6º Semestre
+            <Txt variant="h2">{perfil.nome || 'Estudante'}</Txt>
+            <Txt variant="body" color={colors.textMuted} style={{ textAlign: 'center' }}>
+              {(perfil.curso || 'Seu Curso')} • {perfil.semestre && !isNaN(Number(perfil.semestre)) ? `${perfil.semestre}º Semestre` : '1º Semestre'}
             </Txt>
           </View>
         </View>
@@ -275,7 +309,7 @@ export default function PerfilScreen() {
               icon="cloud-offline-outline"
               iconColor={colors.warningText}
               title="Disponibilidade Offline"
-              subtitle="Última sincronização: há 2 minutos"
+              subtitle="Sincronização 100% local com o dispositivo"
               badgeText="SINCRONIZADO"
               badgeColor={colors.warningContainer}
               badgeTextColor={colors.warningText}
@@ -387,10 +421,70 @@ export default function PerfilScreen() {
             <Pressable style={styles.modalConfirmBtn} onPress={handleConfirmTheme}>
               <Txt variant="label" color={colors.onPrimary}>Confirmar Escolha</Txt>
             </Pressable>
-
           </View>
         </View>
       </Modal>
+
+      {/* Modal Editar Perfil */}
+      <Modal
+        visible={isEditProfileVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setIsEditProfileVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalDragHandle} />
+            
+            <View style={styles.modalHeader}>
+              <Txt variant="h2">Editar Perfil</Txt>
+              <Pressable style={styles.closeBtn} onPress={() => setIsEditProfileVisible(false)}>
+                <Ionicons name="close" size={24} color={colors.text} />
+              </Pressable>
+            </View>
+
+            <View style={{ gap: Spacing.md, marginBottom: Spacing.xxl }}>
+              <View style={styles.inputContainer}>
+                <Txt variant="label" color={colors.textSecondary}>NOME</Txt>
+                <TextInput
+                  style={[styles.textInput, { color: colors.text, borderColor: colors.border }]}
+                  value={editNome}
+                  onChangeText={setEditNome}
+                  placeholder="Seu nome"
+                  placeholderTextColor={colors.textMuted}
+                />
+              </View>
+              <View style={styles.inputContainer}>
+                <Txt variant="label" color={colors.textSecondary}>CURSO</Txt>
+                <TextInput
+                  style={[styles.textInput, { color: colors.text, borderColor: colors.border }]}
+                  value={editCurso}
+                  onChangeText={setEditCurso}
+                  placeholder="Seu curso"
+                  placeholderTextColor={colors.textMuted}
+                />
+              </View>
+              <View style={styles.inputContainer}>
+                <Txt variant="label" color={colors.textSecondary}>SEMESTRE</Txt>
+                <TextInput
+                  style={[styles.textInput, { color: colors.text, borderColor: colors.border }]}
+                  value={editSemestre}
+                  onChangeText={text => setEditSemestre(text.replace(/[^0-9]/g, ''))}
+                  placeholder="Ex: 6"
+                  keyboardType="numeric"
+                  maxLength={2}
+                  placeholderTextColor={colors.textMuted}
+                />
+              </View>
+            </View>
+
+            <Pressable style={styles.modalConfirmBtn} onPress={handleSaveProfile}>
+              <Txt variant="label" color={colors.onPrimary}>Salvar Perfil</Txt>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+
     </View>
   );
 }
@@ -409,10 +503,16 @@ const themeStyles = (colors: ThemeColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
+  editProfileBtn: {
+    position: 'absolute',
+    top: Spacing.md,
+    right: Spacing.md,
+    padding: Spacing.sm,
+  },
   avatarBorder: {
     padding: 6,
     borderRadius: Radius.pill,
-    backgroundColor: colors.primaryLogo, // Changed to match image green border
+    backgroundColor: colors.primaryLogo,
     shadowColor: '#000',
     shadowOpacity: 0.1,
     shadowRadius: 10,
@@ -423,7 +523,7 @@ const themeStyles = (colors: ThemeColors) => StyleSheet.create({
     width: 88,
     height: 88,
     borderRadius: Radius.pill,
-    backgroundColor: colors.surfaceMuted, // Match image
+    backgroundColor: colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 4,
@@ -432,6 +532,7 @@ const themeStyles = (colors: ThemeColors) => StyleSheet.create({
   profileInfo: {
     alignItems: 'center',
     gap: 2,
+    paddingHorizontal: Spacing.md,
   },
   
   // Stats Card
@@ -519,7 +620,7 @@ const themeStyles = (colors: ThemeColors) => StyleSheet.create({
   divider: {
     height: 1,
     backgroundColor: colors.border,
-    marginLeft: 68, // Aligned with text
+    marginLeft: 68,
   },
 
   // Footer
@@ -546,7 +647,7 @@ const themeStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radius.pill,
   },
 
-  // Modal Theme
+  // Modal Settings
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
@@ -588,7 +689,7 @@ const themeStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: Spacing.xxl,
   },
   themeOptionCard: {
-    width: '47%', // roughly half minus gap
+    width: '47%',
     backgroundColor: colors.surfaceVariant,
     borderRadius: Radius.xl,
     padding: Spacing.lg,
@@ -596,7 +697,7 @@ const themeStyles = (colors: ThemeColors) => StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1.5,
     borderColor: 'transparent',
-    aspectRatio: 1, // make it square-ish
+    aspectRatio: 1,
   },
   themeCircleBorder: {
     width: 56,
@@ -625,5 +726,17 @@ const themeStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: Radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  
+  inputContainer: {
+    gap: Spacing.xs,
+  },
+  textInput: {
+    borderWidth: 1,
+    borderRadius: Radius.lg,
+    paddingHorizontal: Spacing.md,
+    height: 52,
+    fontFamily: FontFamily.medium,
+    fontSize: 16,
   },
 });

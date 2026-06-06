@@ -18,6 +18,13 @@ export type Falta = {
   criado_em: string;
 };
 
+export type Perfil = {
+  id: number;
+  nome: string;
+  curso: string;
+  semestre: string;
+};
+
 export function useBancoDeDados() {
   const db = useSQLiteContext();
 
@@ -156,6 +163,30 @@ export function useBancoDeDados() {
     }
   }
 
+  async function obterPerfil(): Promise<Perfil> {
+    try {
+      const result = await db.getFirstAsync<Perfil>('SELECT * FROM perfil WHERE id = 1');
+      return result || { id: 1, nome: 'Estudante', curso: 'Seu Curso', semestre: '1' };
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async function atualizarPerfil(nome: string, curso: string, semestre: string) {
+    const statement = await db.prepareAsync(
+      `UPDATE perfil SET nome = $nome, curso = $curso, semestre = $semestre WHERE id = 1`
+    );
+    try {
+      await statement.executeAsync({
+        $nome: nome,
+        $curso: curso,
+        $semestre: semestre
+      });
+    } finally {
+      await statement.finalizeAsync();
+    }
+  }
+
   return {
     adicionarDisciplina,
     listarDisciplinas,
@@ -165,6 +196,8 @@ export function useBancoDeDados() {
     registrarFalta,
     obterFaltasDaDisciplina,
     limparBancoDeDados,
-    exportarDadosParaJSON
+    exportarDadosParaJSON,
+    obterPerfil,
+    atualizarPerfil
   };
 }

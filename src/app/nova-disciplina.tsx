@@ -148,7 +148,6 @@ export default function NovaDisciplinaScreen() {
                   value={semestre}
                   onChangeText={setSemestre}
                 />
-                <Ionicons name="chevron-down" size={20} color={colors.textMuted} />
               </View>
             </View>
           </View>

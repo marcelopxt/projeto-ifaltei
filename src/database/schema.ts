@@ -26,6 +26,18 @@ export async function iniciarBancoDeDados(db: SQLiteDatabase) {
         FOREIGN KEY (disciplina_id) REFERENCES disciplinas (id) ON DELETE CASCADE
       );
     `);
+
+    // Tabela de Perfil
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS perfil (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        nome TEXT NOT NULL,
+        curso TEXT NOT NULL,
+        semestre TEXT NOT NULL
+      );
+      INSERT OR IGNORE INTO perfil (id, nome, curso, semestre) 
+      VALUES (1, 'Estudante', 'Seu Curso', '1');
+    `);
     
     console.log('Banco de dados inicializado com sucesso.');
   } catch (error) {
