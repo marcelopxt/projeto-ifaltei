@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, TextInput, View, GestureResponderEvent, KeyboardTypeOptions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput, View, KeyboardTypeOptions } from 'react-native';
+import Slider from '@react-native-community/slider';
 
 import { Txt } from '@/components/Txt';
 import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
@@ -55,17 +56,8 @@ export default function NovaDisciplinaScreen() {
   const [nome, setNome] = useState('');
   const [totalAulas, setTotalAulas] = useState('40');
   const [limit, setLimit] = useState(25);
-  const [trackWidth, setTrackWidth] = useState(1);
 
   const maxAbsences = Math.round((Number(totalAulas) || 0) * (limit / 100));
-
-  const handleTouch = (evt: GestureResponderEvent) => {
-    const x = evt.nativeEvent.locationX;
-    let newLimit = Math.round((x / trackWidth) * 100);
-    newLimit = Math.max(0, Math.min(100, newLimit));
-    newLimit = Math.round(newLimit / 5) * 5;
-    setLimit(newLimit);
-  };
 
   const handleSave = async () => {
     if (!nome.trim() || !totalAulas) return;
@@ -133,15 +125,17 @@ export default function NovaDisciplinaScreen() {
             <Txt variant="h2" color={colors.primaryLogo}>{limit}%</Txt>
           </View>
           
-          <View 
-            style={styles.sliderTrack}
-            onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
-            onStartShouldSetResponder={() => true}
-            onResponderMove={handleTouch}
-            onResponderGrant={handleTouch}
-          >
-            <View style={[styles.sliderThumb, { left: `${limit}%` }]} pointerEvents="none" />
-          </View>
+          <Slider
+            style={{ width: '100%', height: 40 }}
+            minimumValue={0}
+            maximumValue={100}
+            step={5}
+            value={limit}
+            onValueChange={setLimit}
+            minimumTrackTintColor={colors.primaryLogo}
+            maximumTrackTintColor={colors.surfaceTrack}
+            thumbTintColor={colors.primaryLogo}
+          />
 
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.sm }}>
             <Txt variant="caption" color={colors.textMuted} style={{ fontSize: 9 }}>MÍNIMO</Txt>
