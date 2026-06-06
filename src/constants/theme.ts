@@ -47,7 +47,7 @@ export const LightColors = {
   success: '#006b22',
   successContainer: '#dcfce7',
   onSuccessContainer: '#14532d',
-} as const;
+};
 
 export const DarkColors: typeof LightColors = {
   // Marca / primária
