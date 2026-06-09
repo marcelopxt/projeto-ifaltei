@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Modal, Pressable, ScrollView, StyleSheet, View, Alert, TextInput } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View, Alert, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
 import { useState, useCallback } from 'react';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
@@ -432,7 +432,10 @@ export default function PerfilScreen() {
         animationType="slide"
         onRequestClose={() => setIsEditProfileVisible(false)}
       >
-        <View style={styles.modalOverlay}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.modalOverlay}
+        >
           <View style={styles.modalContent}>
             <View style={styles.modalDragHandle} />
             
@@ -443,7 +446,11 @@ export default function PerfilScreen() {
               </Pressable>
             </View>
 
-            <View style={{ gap: Spacing.md, marginBottom: Spacing.xxl }}>
+            <ScrollView 
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{ gap: Spacing.md, paddingBottom: Spacing.xl }}
+            >
               <View style={styles.inputContainer}>
                 <Txt variant="label" color={colors.textSecondary}>NOME</Txt>
                 <TextInput
@@ -476,13 +483,13 @@ export default function PerfilScreen() {
                   placeholderTextColor={colors.textMuted}
                 />
               </View>
-            </View>
+            </ScrollView>
 
             <Pressable style={styles.modalConfirmBtn} onPress={handleSaveProfile}>
               <Txt variant="label" color={colors.onPrimary}>Salvar Perfil</Txt>
             </Pressable>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
 
     </View>

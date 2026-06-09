@@ -140,7 +140,7 @@ export default function SubjectDetailsScreen() {
             <Ionicons name={isDanger ? "warning" : "information-circle-outline"} size={16} color={colors.onPrimary} />
             <Txt variant="caption" color={colors.onPrimary} style={{ flex: 1 }}>
               {isDanger 
-                ? 'Você ultrapassou o limite máximo de faltas. Risco crítico de reprovação!' 
+                ? 'Você ultrapassou o limite máximo de faltas. Reprovação por falta!' 
                 : remainingAbsences === 0 
                   ? 'Você não pode mais faltar, está exatamente no limite!' 
                   : `Você pode faltar mais ${remainingAbsences} aulas antes de reprovar.`}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, TextInput, View, KeyboardTypeOptions, Alert } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput, View, KeyboardTypeOptions, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import Slider from '@react-native-community/slider';
 
 import { Txt } from '@/components/Txt';
@@ -73,108 +73,114 @@ export default function NovaDisciplinaScreen() {
   return (
     <View style={styles.screen}>
       <Header />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.titleSection}>
-          <Txt variant="eyebrow" color={colors.warningText}>
-            CADASTRAR
-          </Txt>
-          <Txt variant="h1" style={{ fontSize: 36, lineHeight: 40 }}>Nova Disciplina</Txt>
-        </View>
-
-        <View style={styles.summaryBanner}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
-            <View style={styles.iconCircle}>
-              <Ionicons name="information" size={20} color={colors.primaryLogo} />
-            </View>
-            <Txt variant="title" color={colors.onPrimary}>
-              Resumo Acadêmico
+      <KeyboardAvoidingView 
+        style={{ flex: 1 }} 
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0}
+      >
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          <View style={styles.titleSection}>
+            <Txt variant="eyebrow" color={colors.warningText}>
+              CADASTRAR
             </Txt>
+            <Txt variant="h1" style={{ fontSize: 36, lineHeight: 40 }}>Nova Disciplina</Txt>
           </View>
-          <Txt variant="body" color={colors.onPrimary}>
-            Com {totalAulas || 0} aulas no semestre e {limit}% de limite, você poderá faltar até
-          </Txt>
-          <Txt variant="h2" color={colors.onPrimary} style={{ marginVertical: Spacing.xs }}>
-            {maxAbsences} aulas
-          </Txt>
-          <Txt variant="caption" color={colors.onPrimary}>
-            sem comprometer sua aprovação.
-          </Txt>
-          <View style={styles.miniTrack}>
-            <View style={[styles.miniFill, { width: `${limit}%` }]} />
-          </View>
-        </View>
 
-        <View style={styles.form}>
-          <InputField 
-            label="Nome da Disciplina" 
-            placeholder="Ex: Programação I" 
-            value={nome}
-            onChangeText={setNome}
-          />
-          <InputField 
-            label="Total de Aulas" 
-            placeholder="40" 
-            value={totalAulas}
-            onChangeText={setTotalAulas}
-            keyboardType="numeric"
-          />
-        </View>
-
-        <View style={styles.sliderCard}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md }}>
-            <Txt variant="label" color={colors.textSecondary}>Limite de Faltas (%)</Txt>
-            <Txt variant="h2" color={colors.primaryLogo}>{limit}%</Txt>
-          </View>
-          
-          <Slider
-            style={{ width: '100%', height: 40 }}
-            minimumValue={0}
-            maximumValue={100}
-            step={5}
-            value={limit}
-            onValueChange={setLimit}
-            minimumTrackTintColor={colors.primaryLogo}
-            maximumTrackTintColor={colors.surfaceTrack}
-            thumbTintColor={colors.primaryLogo}
-          />
-
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.sm }}>
-            <Txt variant="caption" color={colors.textMuted} style={{ fontSize: 9 }}>MÍNIMO</Txt>
-            <Pressable 
-              style={({ pressed }) => [styles.institutionalBadge, pressed && { opacity: 0.7 }]}
-              onPress={() => setLimit(25)}
-              hitSlop={12}
-            >
-              <Txt variant="caption" color={colors.primaryLogo} style={{ fontSize: 9, fontFamily: FontFamily.bold }}>
-                PADRÃO INSTITUCIONAL
+          <View style={styles.summaryBanner}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.sm }}>
+              <View style={styles.iconCircle}>
+                <Ionicons name="information" size={20} color={colors.primaryLogo} />
+              </View>
+              <Txt variant="title" color={colors.onPrimary}>
+                Resumo Acadêmico
               </Txt>
-            </Pressable>
-            <Txt variant="caption" color={colors.textMuted} style={{ fontSize: 9 }}>MÁXIMO</Txt>
-          </View>
-        </View>
-
-        <View style={styles.actions}>
-          <Pressable style={styles.btnPrimary} onPress={handleSave}>
-            <Txt variant="label" color={colors.onPrimary}>Salvar Disciplina</Txt>
-          </Pressable>
-          <Pressable style={styles.btnSecondary} onPress={() => router.back()}>
-            <Txt variant="label" color={colors.textSecondary}>Cancelar</Txt>
-          </Pressable>
-        </View>
-
-        <View style={styles.infoBox}>
-          <View style={styles.infoIconWrap}>
-            <Ionicons name="sparkles" size={24} color={colors.warningText} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Txt variant="label">Organização Automática</Txt>
-            <Txt variant="caption" color={colors.textSecondary}>
-              Nós calculamos seu calendário acadêmico baseado na carga horária.
+            </View>
+            <Txt variant="body" color={colors.onPrimary}>
+              Com {totalAulas || 0} aulas no semestre e {limit}% de limite, você poderá faltar até
             </Txt>
+            <Txt variant="h2" color={colors.onPrimary} style={{ marginVertical: Spacing.xs }}>
+              {maxAbsences} aulas
+            </Txt>
+            <Txt variant="caption" color={colors.onPrimary}>
+              sem comprometer sua aprovação.
+            </Txt>
+            <View style={styles.miniTrack}>
+              <View style={[styles.miniFill, { width: `${limit}%` }]} />
+            </View>
           </View>
-        </View>
 
-      </ScrollView>
+          <View style={styles.form}>
+            <InputField 
+              label="Nome da Disciplina" 
+              placeholder="Ex: Programação I" 
+              value={nome}
+              onChangeText={setNome}
+            />
+            <InputField 
+              label="Total de Aulas" 
+              placeholder="40" 
+              value={totalAulas}
+              onChangeText={setTotalAulas}
+              keyboardType="numeric"
+            />
+          </View>
+
+          <View style={styles.sliderCard}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.md }}>
+              <Txt variant="label" color={colors.textSecondary}>Limite de Faltas (%)</Txt>
+              <Txt variant="h2" color={colors.primaryLogo}>{limit}%</Txt>
+            </View>
+            
+            <Slider
+              style={{ width: '100%', height: 40 }}
+              minimumValue={0}
+              maximumValue={100}
+              step={5}
+              value={limit}
+              onValueChange={setLimit}
+              minimumTrackTintColor={colors.primaryLogo}
+              maximumTrackTintColor={colors.surfaceTrack}
+              thumbTintColor={colors.primaryLogo}
+            />
+
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: Spacing.sm }}>
+              <Txt variant="caption" color={colors.textMuted} style={{ fontSize: 9 }}>MÍNIMO</Txt>
+              <Pressable 
+                style={({ pressed }) => [styles.institutionalBadge, pressed && { opacity: 0.7 }]}
+                onPress={() => setLimit(25)}
+                hitSlop={12}
+              >
+                <Txt variant="caption" color={colors.primaryLogo} style={{ fontSize: 9, fontFamily: FontFamily.bold }}>
+                  PADRÃO INSTITUCIONAL
+                </Txt>
+              </Pressable>
+              <Txt variant="caption" color={colors.textMuted} style={{ fontSize: 9 }}>MÁXIMO</Txt>
+            </View>
+          </View>
+
+          <View style={styles.actions}>
+            <Pressable style={styles.btnPrimary} onPress={handleSave}>
+              <Txt variant="label" color={colors.onPrimary}>Salvar Disciplina</Txt>
+            </Pressable>
+            <Pressable style={styles.btnSecondary} onPress={() => router.back()}>
+              <Txt variant="label" color={colors.textSecondary}>Cancelar</Txt>
+            </Pressable>
+          </View>
+
+          <View style={styles.infoBox}>
+            <View style={styles.infoIconWrap}>
+              <Ionicons name="sparkles" size={24} color={colors.warningText} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Txt variant="label">Organização Automática</Txt>
+              <Txt variant="caption" color={colors.textSecondary}>
+                Nós calculamos seu calendário acadêmico baseado na carga horária.
+              </Txt>
+            </View>
+          </View>
+
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }

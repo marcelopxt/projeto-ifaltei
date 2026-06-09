@@ -163,7 +163,7 @@ export default function NovaFaltaScreen() {
               >
                 <Ionicons name="remove" size={24} color={colors.primaryLogo} />
               </Pressable>
-              <Txt style={{ fontFamily: FontFamily.displayBold, fontSize: 20, color: colors.text }}>
+              <Txt variant="h3" style={{ color: colors.text }}>
                 {aulasPerdidas}
               </Txt>
               <Pressable 
