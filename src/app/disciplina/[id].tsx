@@ -55,6 +55,7 @@ export default function SubjectDetailsScreen() {
           if (isActive) setHistory(historyData);
         } catch (error) {
           console.error(error);
+          Alert.alert('Erro', 'Não foi possível carregar as informações da disciplina.');
         }
       };
       fetchData();

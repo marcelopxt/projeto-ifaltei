@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View, Modal, TouchableOpacity, Platform } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, Modal, TouchableOpacity, Platform, Alert } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 
 import { Txt } from '@/components/Txt';
@@ -43,6 +43,7 @@ export default function NovaFaltaScreen() {
           }
         } catch (error) {
           console.error(error);
+          Alert.alert("Erro", "Não foi possível carregar as disciplinas.");
         }
       };
       fetchSubjects();
@@ -69,6 +70,7 @@ export default function NovaFaltaScreen() {
       router.back();
     } catch (error) {
       console.error(error);
+      Alert.alert("Erro", "Não foi possível registrar a falta. Tente novamente.");
     }
   };
 

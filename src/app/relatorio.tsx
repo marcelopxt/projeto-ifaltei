@@ -50,6 +50,7 @@ export default function RelatorioScreen() {
           if (isActive) setSubjects(data);
         } catch (error) {
           console.error(error);
+          Alert.alert('Erro', 'Não foi possível carregar os dados do relatório.');
         }
       };
       fetchSubjects();
@@ -122,6 +123,7 @@ export default function RelatorioScreen() {
             router.replace('/(tabs)');
           } catch (error) {
             console.error(error);
+            Alert.alert('Erro', 'Não foi possível limpar os dados do semestre.');
           }
         }}
       ]

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, TextInput, View, KeyboardTypeOptions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput, View, KeyboardTypeOptions, Alert } from 'react-native';
 import Slider from '@react-native-community/slider';
 
 import { Txt } from '@/components/Txt';
@@ -66,6 +66,7 @@ export default function NovaDisciplinaScreen() {
       router.back();
     } catch (error) {
       console.error(error);
+      Alert.alert("Erro", "Não foi possível salvar a disciplina. Tente novamente.");
     }
   };
 
