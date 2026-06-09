@@ -3,6 +3,7 @@ import { View, StyleSheet, ScrollView, Pressable, Alert } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Sharing from 'expo-sharing';
+import * as FileSystem from 'expo-file-system/legacy';
 
 import { Txt } from '@/components/Txt';
 import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
@@ -98,15 +99,24 @@ export default function RelatorioScreen() {
 
   const handleExport = async () => {
     try {
-      // Como não criamos arquivo fisicamente, vamos apenas gerar um log/alerta simples
-      // Num caso real gravaríamos um CSV/JSON no FileSystem e usaríamos o Sharing
       const json = await db.exportarDadosParaJSON();
-      Alert.alert('Dados Prontos', 'Os dados estão carregados. Deseja imprimir a versão no console para debug?', [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Sim', onPress: () => console.log(JSON.stringify(json, null, 2)) }
-      ]);
+      const jsonStr = JSON.stringify(json, null, 2);
+      const fileUri = FileSystem.documentDirectory + 'ifaltei_backup.json';
+      await FileSystem.writeAsStringAsync(fileUri, jsonStr, { encoding: 'utf8' });
+      
+      const canShare = await Sharing.isAvailableAsync();
+      if (canShare) {
+        await Sharing.shareAsync(fileUri, {
+          mimeType: 'application/json',
+          dialogTitle: 'Exportar Backup do IFaltei',
+          UTI: 'public.json'
+        });
+      } else {
+        Alert.alert("Erro", "O compartilhamento não está disponível neste dispositivo.");
+      }
     } catch (error) {
       console.error(error);
+      Alert.alert("Erro", "Não foi possível gerar o arquivo de exportação.");
     }
   };
 
