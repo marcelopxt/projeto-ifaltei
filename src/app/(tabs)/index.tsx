@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link, useFocusEffect } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, Alert } from 'react-native';
 
 import { Txt } from '@/components/Txt';
 import { TopAppBar } from '@/components/TopAppBar';
@@ -204,6 +204,7 @@ export default function DashboardScreen() {
           }
         } catch (error) {
           console.error(error);
+          Alert.alert('Erro', 'Não foi possível carregar os dados do painel.');
         }
       };
       fetchSubjects();
