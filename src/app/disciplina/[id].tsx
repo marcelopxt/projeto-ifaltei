@@ -8,7 +8,7 @@ import { useTheme, useStyles } from '@/contexts/ThemeContext';
 import { useState, useCallback } from 'react';
 import { useBancoDeDados, Disciplina, Falta } from '@/database/useBancoDeDados';
 
-function Header() {
+function Header({ id }: { id: string | undefined }) {
   const router = useRouter();
   const { colors } = useTheme();
   const styles = useStyles(themeStyles);
@@ -18,7 +18,15 @@ function Header() {
         <Ionicons name="arrow-back" size={24} color={colors.textMuted} />
       </Pressable>
       <Txt variant="title" color={colors.primaryLogo}>IFaltei</Txt>
-      <Ionicons name="book-outline" size={24} color={colors.text} />
+      {id ? (
+        <Link href={`/editar-disciplina?id=${id}` as any} asChild>
+          <Pressable hitSlop={12}>
+            <Ionicons name="create-outline" size={24} color={colors.text} />
+          </Pressable>
+        </Link>
+      ) : (
+        <Ionicons name="book-outline" size={24} color={colors.text} />
+      )}
     </View>
   );
 }
@@ -99,7 +107,7 @@ export default function SubjectDetailsScreen() {
 
   return (
     <View style={styles.screen}>
-      <Header />
+      <Header id={id} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         
         {/* Title Section */}
