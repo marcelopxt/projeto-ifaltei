@@ -3,6 +3,7 @@ import { View, StyleSheet, ScrollView, Pressable, Alert } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Sharing from 'expo-sharing';
+import * as FileSystem from 'expo-file-system/legacy';
 
 import { Txt } from '@/components/Txt';
 import { FontFamily, Radius, Spacing, ThemeColors } from '@/constants/theme';
@@ -98,15 +99,24 @@ export default function RelatorioScreen() {
 
   const handleExport = async () => {
     try {
-      // Como não criamos arquivo fisicamente, vamos apenas gerar um log/alerta simples
-      // Num caso real gravaríamos um CSV/JSON no FileSystem e usaríamos o Sharing
       const json = await db.exportarDadosParaJSON();
-      Alert.alert('Dados Prontos', 'Os dados estão carregados. Deseja imprimir a versão no console para debug?', [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Sim', onPress: () => console.log(JSON.stringify(json, null, 2)) }
-      ]);
+      const jsonStr = JSON.stringify(json, null, 2);
+      const fileUri = FileSystem.documentDirectory + 'ifaltei_backup.json';
+      await FileSystem.writeAsStringAsync(fileUri, jsonStr, { encoding: 'utf8' });
+      
+      const canShare = await Sharing.isAvailableAsync();
+      if (canShare) {
+        await Sharing.shareAsync(fileUri, {
+          mimeType: 'application/json',
+          dialogTitle: 'Exportar Backup do IFaltei',
+          UTI: 'public.json'
+        });
+      } else {
+        Alert.alert("Erro", "O compartilhamento não está disponível neste dispositivo.");
+      }
     } catch (error) {
       console.error(error);
+      Alert.alert("Erro", "Não foi possível gerar o arquivo de exportação.");
     }
   };
 
@@ -135,7 +145,7 @@ export default function RelatorioScreen() {
         
         {/* Title */}
         <View style={{ gap: Spacing.xs }}>
-          <Txt variant="h1" style={{ fontSize: 32, lineHeight: 36 }}>Desempenho{'\n'}do Semestre</Txt>
+          <Txt variant="h1" style={{ fontSize: 32, lineHeight: 38 }}>Desempenho{'\n'}do Semestre</Txt>
           <Txt variant="body" color={colors.textSecondary}>
             Analise de forma agregada todas as suas faltas, limites e distribuição de risco.
           </Txt>
@@ -148,7 +158,7 @@ export default function RelatorioScreen() {
               <Ionicons name="pie-chart" size={20} color={colors.onPrimary} />
             </View>
             <View>
-              <Txt style={{ fontFamily: FontFamily.displayExtra, fontSize: 32, color: colors.text }}>
+              <Txt style={{ fontFamily: FontFamily.displayExtra, fontSize: 32, lineHeight: 38, color: colors.text }}>
                 {stats.frequency.toFixed(1)}%
               </Txt>
               <Txt variant="caption" color={colors.textSecondary}>Frequência Global</Txt>
@@ -159,7 +169,7 @@ export default function RelatorioScreen() {
               <Ionicons name="warning" size={20} color={colors.danger} />
             </View>
             <View>
-              <Txt style={{ fontFamily: FontFamily.displayExtra, fontSize: 32, color: colors.text }}>
+              <Txt style={{ fontFamily: FontFamily.displayExtra, fontSize: 32, lineHeight: 38, color: colors.text }}>
                 {stats.totalFaltas}
               </Txt>
               <Txt variant="caption" color={colors.textSecondary}>Faltas Consumidas</Txt>
@@ -191,19 +201,19 @@ export default function RelatorioScreen() {
           <View style={styles.distributionRow}>
             
             <View style={styles.distributionItem}>
-              <Txt style={{ fontFamily: FontFamily.displayExtra, fontSize: 24, color: colors.success }}>{stats.safeCount}</Txt>
+              <Txt style={{ fontFamily: FontFamily.displayExtra, fontSize: 24, lineHeight: 28, color: colors.success }}>{stats.safeCount}</Txt>
               <Txt variant="caption" color={colors.textSecondary} style={{ textAlign: 'center' }}>Matérias{'\n'}Saudáveis</Txt>
             </View>
             <View style={styles.distributionDivider} />
 
             <View style={styles.distributionItem}>
-              <Txt style={{ fontFamily: FontFamily.displayExtra, fontSize: 24, color: colors.warning }}>{stats.warningCount}</Txt>
+              <Txt style={{ fontFamily: FontFamily.displayExtra, fontSize: 24, lineHeight: 28, color: colors.warning }}>{stats.warningCount}</Txt>
               <Txt variant="caption" color={colors.textSecondary} style={{ textAlign: 'center' }}>Sinal de{'\n'}Atenção</Txt>
             </View>
             <View style={styles.distributionDivider} />
 
             <View style={styles.distributionItem}>
-              <Txt style={{ fontFamily: FontFamily.displayExtra, fontSize: 24, color: colors.danger }}>{stats.criticalCount}</Txt>
+              <Txt style={{ fontFamily: FontFamily.displayExtra, fontSize: 24, lineHeight: 28, color: colors.danger }}>{stats.criticalCount}</Txt>
               <Txt variant="caption" color={colors.textSecondary} style={{ textAlign: 'center' }}>Risco{'\n'}Crítico</Txt>
             </View>
 
