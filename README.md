@@ -10,7 +10,7 @@ A cada disciplina cadastrada o aluno informa o total de aulas e o limite de falt
 
 ### Principais funcionalidades
 
-- **Painel inicial** com frequência geral, total de faltas, limite seguro disponível e nível de risco acadêmico (Seguro / Moderado / Alto).
+- **Painel inicial** com frequência geral, total de faltas, limite seguro disponível e nível de risco acadêmico (Seguro/Moderado/Alto).
 - **Disciplinas**: cadastro, edição e exclusão, definindo total de aulas e percentual máximo de faltas.
 - **Lançamento de faltas** por disciplina, com data e quantidade de aulas perdidas.
 - **Justificativa de faltas**: anexe documentos (imagem ou arquivo) a uma falta, alterando o status para "Justificada".
