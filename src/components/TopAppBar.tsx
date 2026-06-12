@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Txt } from '@/components/Txt';
 import { FontFamily, Spacing, ThemeColors } from '@/constants/theme';
@@ -15,9 +15,6 @@ export function TopAppBar() {
         <Ionicons name="school" size={24} color={colors.primaryLogo} />
         <Txt style={styles.logo}>IFaltei</Txt>
       </View>
-      <Pressable hitSlop={12}>
-        <Ionicons name="notifications-outline" size={22} color={colors.textMuted} />
-      </Pressable>
     </View>
   );
 }

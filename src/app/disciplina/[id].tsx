@@ -163,7 +163,7 @@ export default function SubjectDetailsScreen() {
             <View style={{ gap: 2 }}>
               <Txt variant="title" color={colors.warningText}>Aviso de Proximidade</Txt>
               <Txt variant="body" color={colors.warningText} style={{ opacity: 0.8 }}>
-                Aproximando-se do limite. Faltas atingiram {percentUsed.toFixed(0)}%.
+                Aproximando-se do limite. Faltas atingiram {percentUsed.toFixed(0)}% da quantidade limite permitida.
               </Txt>
             </View>
           </View>
