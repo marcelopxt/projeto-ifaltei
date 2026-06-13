@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Modal, Pressable, ScrollView, StyleSheet, View, Alert, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View, Alert, TextInput, KeyboardAvoidingView, Platform, Linking } from 'react-native';
 import { useState, useCallback } from 'react';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
@@ -359,12 +359,18 @@ export default function PerfilScreen() {
             </Txt>
           </View>
           <View style={styles.footerActions}>
-            <Pressable style={[styles.footerBtn, { backgroundColor: colors.primaryLogo }]}>
+            <Pressable
+              style={[styles.footerBtn, { backgroundColor: colors.primaryLogo }]}
+              onPress={() => Linking.openURL('https://github.com/marcelopxt/projeto-ifaltei.git')}
+            >
               <Txt variant="navLabel" color={colors.onPrimary}>
                 APOIAR DEV
               </Txt>
             </Pressable>
-            <Pressable style={[styles.footerBtn, { backgroundColor: colors.surfaceMuted }]}>
+            <Pressable
+              style={[styles.footerBtn, { backgroundColor: colors.surfaceMuted }]}
+              onPress={() => Linking.openURL('https://drive.google.com/file/d/16kZ2qOMOr95tQtnA-QGyPeIChEF1l9EG/view?usp=sharing')}
+            >
               <Txt variant="navLabel" color={colors.text}>
                 PRIVACIDADE
               </Txt>
